@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratório E-commerce &amp; CRM — v4</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.1);
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --ok-bg: rgba(16, 185, 129, 0.15);
+      --ok-border: #10b981;
+      --ok-text: #6ee7b7;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-border: #ef4444;
+      --err-text: #fca5a5;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .badge-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .badge-info {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button,
+    .btn-label {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover,
+    .btn-label:hover {
+      border-color: var(--primary);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      border-color: var(--err-border);
+      color: var(--err-text);
+      background: var(--err-bg);
+    }
+
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .alert {
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.88rem;
+    }
+
+    .alert.err {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      min-width: 0;
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi .val {
+      font-size: 1.18rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .funnel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .funnel-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 120px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .funnel-track {
+      height: 24px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .funnel-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .recs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .rec-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .rec-card.warn { border-left-color: var(--warn-border); }
+    .rec-card.err { border-left-color: var(--err-border); }
+    .rec-card.ok { border-left-color: var(--ok-border); }
+
+    .rec-area {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .rec-title {
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    tr.editing {
+      background: var(--primary-soft);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .row-actions button {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    .heatmaps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .svg-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Laboratório E-commerce &amp; CRM — v4</h1>
+        <p>Métricas agregadas de mídia, histórico editável, exportação/importação CSV e simulação determinística de CRM.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="themeToggle">Tema: Claro</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="calc">Calculadora de Campanha Real</button>
+      <button type="button" class="tab-btn" data-tab="sim">Simulação &amp; CRM (Base 500 usuários)</button>
+    </nav>
+
+    <!-- ABA 1: CALCULADORA -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>Entradas da Campanha</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="calcStatusBadge" class="badge badge-ok">Calculado ✓</span>
+            <span id="editModeBadge" class="badge badge-info" style="display:none;">Editando linha</span>
+          </div>
+        </div>
+
+        <form id="calcForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="campanhaNome">Nome da campanha</label>
+              <input id="campanhaNome" type="text" value="Campanha Exemplo" />
+            </div>
+            <div class="field">
+              <label for="impressoes">Impressões</label>
+              <input id="impressoes" type="text" value="250000" />
+            </div>
+            <div class="field">
+              <label for="cliques">Cliques</label>
+              <input id="cliques" type="text" value="10000" />
+            </div>
+            <div class="field">
+              <label for="conversoes">Conversões (compras)</label>
+              <input id="conversoes" type="text" value="500" />
+            </div>
+            <div class="field">
+              <label for="custo">Investimento / Custo (R$)</label>
+              <input id="custo" type="text" value="15000" />
+            </div>
+            <div class="field">
+              <label for="receita">Receita gerada (R$)</label>
+              <input id="receita" type="text" value="90000" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="primary" id="btnCalcular">Calcular / Atualizar</button>
+            <button type="button" id="btnSalvarComp">Salvar na Comparação</button>
+            <button type="button" class="primary" id="btnAtualizarComp" style="display:none;">Atualizar na Comparação</button>
+            <button type="button" id="btnSalvarNovaComp" style="display:none;">Salvar como Nova</button>
+            <button type="button" id="btnCancelarEdicao" style="display:none;">Cancelar Edição</button>
+            <button type="button" id="btnLimpar">Limpar Campos</button>
+            <button type="button" id="btnBridgeSim">Simular CVR/Ticket no CRM</button>
+          </div>
+        </form>
+
+        <div id="calcAlerts" class="alerts"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>KPIs Calculados</h2>
+          <span id="custoZeroTag" class="badge badge-info" style="display:none;">Custo zero: ROAS/ROI N/A</span>
+        </div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Funil Visual Proporcional</h2>
+          <span class="note">Escala relativa ao maior estágio da campanha</span>
+        </div>
+        <div id="funnelBox" class="funnel"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Plano de Ação / Recomendações Executivas</h2>
+          <span class="note">Gerado a partir das métricas da própria campanha</span>
+        </div>
+        <div id="recsGrid" class="recs-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Histórico de Comparação</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnExportCsv">Exportar CSV</button>
+            <label class="btn-label" for="inputImportCsv">Importar CSV</label>
+            <input id="inputImportCsv" type="file" accept=".csv,text/csv" style="display:none;" />
+            <button type="button" class="danger" id="btnLimparHist">Limpar Histórico</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Campanha</th>
+                <th>Impr.</th>
+                <th>Cliques</th>
+                <th>Conv.</th>
+                <th>Custo</th>
+                <th>Receita</th>
+                <th>CTR</th>
+                <th>CVR</th>
+                <th>CPC</th>
+                <th>CPA</th>
+                <th>Ticket</th>
+                <th>ROAS</th>
+                <th>ROI</th>
+                <th>Alertas</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: SIMULAÇÃO & CRM -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Parâmetros da Simulação Determinística</h2>
+          <span id="bridgeNote" class="badge badge-info" style="display:none;">Ponte conceitual ativa</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="simUsers">Usuários: <strong id="simUsersVal">500</strong></label>
+            <input id="simUsers" type="range" min="100" max="2000" step="50" value="500" />
+          </div>
+          <div class="field">
+            <label for="simSeed">Semente aleatória</label>
+            <input id="simSeed" type="number" value="42" />
+          </div>
+          <div class="field">
+            <label for="simProb">Prob. de compra: <strong id="simProbVal">0.65</strong></label>
+            <input id="simProb" type="range" min="0.05" max="1" step="0.05" value="0.65" />
+          </div>
+          <div class="field">
+            <label for="simPct">Percentil Alto Valor: <strong id="simPctVal">80</strong></label>
+            <input id="simPct" type="range" min="50" max="95" step="5" value="80" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="btnRodarSim">Recalcular Simulação</button>
+          <button type="button" id="btnExportSimCsv">Exportar Resumo CRM (CSV)</button>
+        </div>
+      </div>
+
+      <div id="simKpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Segmentação de Usuários (Médias por Coluna)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th>Geral</th>
+                <th>Alto Valor</th>
+                <th>Engajados s/ Compra</th>
+              </tr>
+            </thead>
+            <tbody id="segBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Correlação de Pearson (Heatmaps SVG)</h2>
+        </div>
+        <div class="heatmaps-grid">
+          <div class="svg-box" id="heatmapAll"></div>
+          <div class="svg-box" id="heatmapBuyers"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Plano de Ação por Área (CRM)</h2>
+        </div>
+        <div id="simRecs" class="recs-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const fmtBRL = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+    const fmtInt = (v) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(v);
+    const fmtPct = (v) => `${v.toFixed(2)}%`;
+
+    function parseNum(raw) {
+      if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+      const cleaned = String(raw || "").trim().replace(/\s+/g, "").replace(",", ".");
+      if (cleaned === "") return NaN;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function escapeCsv(val) {
+      const s = String(val ?? "");
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function downloadCsv(filename, csvContent) {
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    let historyItems = [];
+    let editingId = null;
+    let lastSimData = null;
+
+    function getInputs() {
+      return {
+        campanha: document.getElementById("campanhaNome").value.trim() || "Campanha sem nome",
+        impressoes: parseNum(document.getElementById("impressoes").value),
+        cliques: parseNum(document.getElementById("cliques").value),
+        conversoes: parseNum(document.getElementById("conversoes").value),
+        custo: parseNum(document.getElementById("custo").value),
+        receita: parseNum(document.getElementById("receita").value),
+      };
+    }
+
+    function computeCampaign(inp) {
+      const errors = [];
+      const warnings = [];
+      for (const [k, label] of [
+        ["impressoes", "Impressões"],
+        ["cliques", "Cliques"],
+        ["conversoes", "Conversões"],
+        ["custo", "Custo"],
+        ["receita", "Receita"],
+      ]) {
+        if (!Number.isFinite(inp[k])) errors.push(`${label}: valor inválido.`);
+        else if (inp[k] < 0) errors.push(`${label}: não pode ser negativo.`);
+      }
+
+      const imp = errors.length ? 0 : inp.impressoes;
+      const clk = errors.length ? 0 : inp.cliques;
+      const conv = errors.length ? 0 : inp.conversoes;
+      const cost = errors.length ? 0 : inp.custo;
+      const rev = errors.length ? 0 : inp.receita;
+
+      if (!errors.length) {
+        if (clk > imp && imp > 0) warnings.push("Cliques maiores que Impressões (CTR > 100%).");
+        if (conv > clk && clk > 0) warnings.push("Conversões maiores que Cliques (CVR > 100%).");
+        if (imp === 0 && clk > 0) warnings.push("Há cliques registrados com Impressões = 0.");
+        if (clk === 0 && conv > 0) warnings.push("Há conversões registradas com Cliques = 0.");
+      }
+
+      const div = (a, b) => (b !== 0 ? a / b : 0);
+      const ctr = div(clk, imp) * 100;
+      const cvr = div(conv, clk) * 100;
+      const cpc = div(cost, clk);
+      const cpm = div(cost, imp) * 1000;
+      const cpa = div(cost, conv);
+      const ticket = div(rev, conv);
+      const zeroCost = cost === 0;
+      const roas = zeroCost ? null : div(rev, cost);
+      const roi = zeroCost ? null : div(rev - cost, cost) * 100;
+
+      return { ...inp, errors, warnings, ctr, cvr, cpc, cpm, cpa, ticket, zeroCost, roas, roi };
+    }
+
+    function renderCampaign(res, showBadge = false) {
+      const alertsEl = document.getElementById("calcAlerts");
+      alertsEl.innerHTML = "";
+      res.errors.forEach((e) => {
+        const d = document.createElement("div");
+        d.className = "alert err";
+        d.textContent = e;
+        alertsEl.appendChild(d);
+      });
+      res.warnings.forEach((w) => {
+        const d = document.createElement("div");
+        d.className = "alert";
+        d.textContent = `Alerta de consistência: ${w}`;
+        alertsEl.appendChild(d);
+      });
+
+      document.getElementById("custoZeroTag").style.display = res.zeroCost ? "inline-flex" : "none";
+
+      const kpis = [
+        ["CTR", fmtPct(res.ctr)],
+        ["CVR", fmtPct(res.cvr)],
+        ["CPC", fmtBRL(res.cpc)],
+        ["CPM", fmtBRL(res.cpm)],
+        ["CPA", fmtBRL(res.cpa)],
+        ["Ticket Médio", fmtBRL(res.ticket)],
+        ["ROAS", res.zeroCost ? "N/A (custo 0)" : `${res.roas.toFixed(2)}x`],
+        ["ROI", res.zeroCost ? "N/A (custo 0)" : fmtPct(res.roi)],
+      ];
+      document.getElementById("kpiGrid").innerHTML = kpis
+        .map(([l, v]) => `<div class="kpi"><div class="label">${l}</div><div class="val">${v}</div></div>`)
+        .join("");
+
+      const maxFunnel = Math.max(res.impressoes || 0, res.cliques || 0, res.conversoes || 0, 1);
+      const stages = [
+        ["Impressões", res.impressoes || 0],
+        ["Cliques", res.cliques || 0],
+        ["Conversões", res.conversoes || 0],
+      ];
+      document.getElementById("funnelBox").innerHTML = stages
+        .map(([label, val]) => {
+          const pct = Math.max((val / maxFunnel) * 100, val > 0 ? 4 : 0);
+          return `
+            <div class="funnel-row">
+              <strong>${label}</strong>
+              <div class="funnel-track"><div class="funnel-fill" style="width:${pct.toFixed(1)}%"></div></div>
+              <span>${fmtInt(val)}</span>
+            </div>`;
+        })
+        .join("");
+
+      const recs = [];
+      if (res.warnings.length) {
+        recs.push({ cls: "err", area: "Integridade", title: "Auditar rastreamento do funil", desc: res.warnings.join(" ") });
+      }
+      if (res.impressoes > 0 && res.ctr < 1.0) {
+        recs.push({ cls: "warn", area: "Mídia / Criativo", title: "CTR abaixo de 1,00%", desc: "Testar novos ganchos visuais, segmentação ou formatos de anúncio." });
+      } else if (res.impressoes > 0) {
+        recs.push({ cls: "ok", area: "Mídia / Criativo", title: "Atração saudável", desc: "Manter variações criativas vencedoras e monitorar fadiga." });
+      }
+      if (res.cliques > 0 && res.cvr < 1.5) {
+        recs.push({ cls: "warn", area: "Conversão / LP", title: "CVR com fricção", desc: "Revisar promessa da landing page, frete, prazo e etapas do checkout." });
+      } else if (res.conversoes > 0) {
+        recs.push({ cls: "ok", area: "Conversão / LP", title: "Funil pós-clique consistente", desc: "Escalar orçamento gradualmente preservando qualidade do tráfego." });
+      }
+      if (res.zeroCost && res.receita > 0) {
+        recs.push({ cls: "ok", area: "Financeiro / Margem", title: "Canal sem mídia paga (orgânico/cupom)", desc: "Avaliar incrementalidade e margem líquida sem forçar ROAS." });
+      } else if (!res.zeroCost && res.roas < 1) {
+        recs.push({ cls: "err", area: "Financeiro / Margem", title: "ROAS abaixo de 1,00x", desc: "Reduzir ou pausar verba, revisar CPA vs. Ticket Médio e focar em públicos de maior intenção." });
+      } else if (!res.zeroCost) {
+        recs.push({ cls: "ok", area: "Financeiro / Margem", title: "Retorno positivo sobre mídia", desc: "Validar margem de contribuição e capacidade de estoque antes de ampliar." });
+      }
+
+      document.getElementById("recsGrid").innerHTML = recs
+        .map((r) => `
+          <div class="rec-card ${r.cls}">
+            <div class="rec-area">${r.area}</div>
+            <div class="rec-title">${r.title}</div>
+            <div class="note">${r.desc}</div>
+          </div>`)
+        .join("");
+
+      const badge = document.getElementById("calcStatusBadge");
+      badge.textContent = res.errors.length ? "Erro de entrada" : "Calculado ✓";
+      badge.className = `badge ${res.errors.length ? "badge-err" : "badge-ok"}`;
+      if (showBadge) {
+        badge.style.transform = "scale(1.04)";
+        setTimeout(() => (badge.style.transform = ""), 180);
+      }
+    }
+
+    function setEditMode(id) {
+      editingId = id;
+      const active = id !== null;
+      document.getElementById("btnSalvarComp").style.display = active ? "none" : "inline-flex";
+      document.getElementById("btnAtualizarComp").style.display = active ? "inline-flex" : "none";
+      document.getElementById("btnSalvarNovaComp").style.display = active ? "inline-flex" : "none";
+      document.getElementById("btnCancelarEdicao").style.display = active ? "inline-flex" : "none";
+      document.getElementById("editModeBadge").style.display = active ? "inline-flex" : "none";
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const body = document.getElementById("histBody");
+      if (!historyItems.length) {
+        body.innerHTML = `<tr><td colspan="15" style="text-align:center; color:var(--muted);">Nenhuma campanha salva na comparação ainda.</td></tr>`;
+        return;
+      }
+      body.innerHTML = historyItems
+        .map((item) => {
+          const r = computeCampaign(item);
+          return `
+            <tr class="${item.id === editingId ? "editing" : ""}">
+              <td><strong>${item.campanha}</strong></td>
+              <td>${fmtInt(item.impressoes)}</td>
+              <td>${fmtInt(item.cliques)}</td>
+              <td>${fmtInt(item.conversoes)}</td>
+              <td>${fmtBRL(item.custo)}</td>
+              <td>${fmtBRL(item.receita)}</td>
+              <td>${fmtPct(r.ctr)}</td>
+              <td>${fmtPct(r.cvr)}</td>
+              <td>${fmtBRL(r.cpc)}</td>
+              <td>${fmtBRL(r.cpa)}</td>
+              <td>${fmtBRL(r.ticket)}</td>
+              <td>${r.zeroCost ? "N/A (custo 0)" : `${r.roas.toFixed(2)}x`}</td>
+              <td>${r.zeroCost ? "N/A (custo 0)" : fmtPct(r.roi)}</td>
+              <td>${r.warnings.length ? `<span class="badge badge-warn">${r.warnings.length}</span>` : "—"}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" onclick="editHistoryItem(${item.id})">Rever / Editar</button>
+                  <button type="button" class="danger" onclick="deleteHistoryItem(${item.id})">Excluir</button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    window.editHistoryItem = function (id) {
+      const item = historyItems.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("campanhaNome").value = item.campanha;
+      document.getElementById("impressoes").value = item.impressoes;
+      document.getElementById("cliques").value = item.cliques;
+      document.getElementById("conversoes").value = item.conversoes;
+      document.getElementById("custo").value = item.custo;
+      document.getElementById("receita").value = item.receita;
+      setEditMode(id);
+      renderCampaign(computeCampaign(item), true);
+    };
+
+    window.deleteHistoryItem = function (id) {
+      historyItems = historyItems.filter((x) => x.id !== id);
+      if (editingId === id) setEditMode(null);
+      else renderHistory();
+    };
+
+    function exportHistoryCsv() {
+      if (!historyItems.length) {
+        alert("Não há campanhas no histórico para exportar.");
+        return;
+      }
+      const headers = [
+        "campanha", "impressoes", "cliques", "conversoes", "custo", "receita",
+        "ctr_pct", "cvr_pct", "cpc", "cpm", "cpa", "ticket_medio", "roas", "roi_pct", "custo_zero", "alertas"
+      ];
+      const lines = [headers.join(",")];
+      for (const item of historyItems) {
+        const r = computeCampaign(item);
+        const row = [
+          item.campanha, item.impressoes, item.cliques, item.conversoes, item.custo, item.receita,
+          r.ctr.toFixed(4), r.cvr.toFixed(4), r.cpc.toFixed(4), r.cpm.toFixed(4), r.cpa.toFixed(4),
+          r.ticket.toFixed(2), r.zeroCost ? "N/A" : r.roas.toFixed(4), r.zeroCost ? "N/A" : r.roi.toFixed(2),
+          r.zeroCost ? "sim" : "nao", r.warnings.join(" | ")
+        ];
+        lines.push(row.map(escapeCsv).join(","));
+      }
+      downloadCsv("historico_campanhas.csv", lines.join("\n"));
+    }
+
+    function importHistoryCsv(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "").replace(/^\uFEFF/, "");
+        const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
+        if (lines.length < 2) return;
+        const headers = lines[0].split(",").map((h) => h.replace(/^"|"$/g, "").trim().toLowerCase());
+        const idx = (name) => headers.indexOf(name);
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].match(/("([^"]|"")*"|[^,]*)/g)?.map((c) => c.replace(/^"|"$/g, "").replace(/""/g, "").trim()) || [];
+          if (!cols.length) continue;
+          const campanha = cols[idx("campanha") >= 0 ? idx("campanha") : 1] || `Campanha ${i}`;
+          const imp = parseNum(cols[idx("impressoes") >= 0 ? idx("impressoes") : 2]);
+          const clk = parseNum(cols[idx("cliques") >= 0 ? idx("cliques") : 3]);
+          const conv = parseNum(cols[idx("conversoes") >= 0 ? idx("conversoes") : 4]);
+          const cost = parseNum(cols[idx("custo") >= 0 ? idx("custo") : 5]);
+          const rev = parseNum(cols[idx("receita") >= 0 ? idx("receita") : 6]);
+          if ([imp, clk, conv, cost, rev].every((n) => Number.isFinite(n) && n >= 0)) {
+            imported.push({
+              id: Date.now() + i,
+              campanha,
+              impressoes: imp,
+              cliques: clk,
+              conversoes: conv,
+              custo: cost,
+              receita: rev,
+            });
+          }
+        }
+        if (imported.length) {
+          historyItems = [...imported, ...historyItems];
+          renderHistory();
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    // Simulação determinística (Mulberry32)
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randn(rng) {
+      const u = Math.max(rng(), 1e-7);
+      const v = rng();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function mean(arr) {
+      return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    }
+
+    function corrMatrix(rows) {
+      const cols = 4;
+      const means = Array.from({ length: cols }, (_, c) => mean(rows.map((r) => r[c])));
+      const mat = Array.from({ length: cols }, () => Array(cols).fill(0));
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < cols; j++) {
+          let num = 0, di = 0, dj = 0;
+          for (const r of rows) {
+            const xi = r[i] - means[i];
+            const xj = r[j] - means[j];
+            num += xi * xj;
+            di += xi * xi;
+            dj += xj * xj;
+          }
+          mat[i][j] = di && dj ? num / Math.sqrt(di * dj) : 0;
+        }
+      }
+      return mat;
+    }
+
+    function renderHeatmapSvg(containerId, title, mat) {
+      const labels = ["visitas", "minutos", "itens", "compra"];
+      const size = 56;
+      const padL = 72, padT = 36;
+      const w = padL + size * 4 + 16;
+      const h = padT + size * 4 + 16;
+      const colorFor = (v) => {
+        const c = Math.max(-1, Math.min(1, v));
+        if (c >= 0) return `rgba(29, 78, 216, ${0.12 + c * 0.78})`;
+        return `rgba(220, 38, 38, ${0.12 + Math.abs(c) * 0.78})`;
+      };
+      let cells = "";
+      for (let i = 0; i < 4; i++) {
+        cells += `<text x="${padL - 8}" y="${padT + i * size + size / 2 + 4}" text-anchor="end" font-size="12" fill="currentColor">${labels[i]}</text>`;
+        cells += `<text x="${padL + i * size + size / 2}" y="${padT - 10}" text-anchor="middle" font-size="12" fill="currentColor">${labels[i]}</text>`;
+        for (let j = 0; j < 4; j++) {
+          const val = mat[i][j];
+          const x = padL + j * size;
+          const y = padT + i * size;
+          cells += `<rect x="${x}" y="${y}" width="${size - 2}" height="${size - 2}" rx="4" fill="${colorFor(val)}" />`;
+          cells += `<text x="${x + size / 2 - 1}" y="${y + size / 2 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${val.toFixed(2)}</text>`;
+        }
+      }
+      document.getElementById(containerId).innerHTML = `
+        <div style="font-weight:700; margin-bottom:6px;">${title}</div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; max-width:${w}px; height:auto;">${cells}</svg>`;
+    }
+
+    function runSimulation() {
+      const n = Number(document.getElementById("simUsers").value) || 500;
+      const seed = Number(document.getElementById("simSeed").value) || 42;
+      const prob = Number(document.getElementById("simProb").value) || 0.65;
+      const pct = Number(document.getElementById("simPct").value) || 80;
+
+      document.getElementById("simUsersVal").textContent = n;
+      document.getElementById("simProbVal").textContent = prob.toFixed(2);
+      document.getElementById("simPctVal").textContent = pct;
+
+      const rng = mulberry32(seed);
+      const rows = [];
+      for (let i = 0; i < n; i++) {
+        const visits = Math.floor(rng() * 24) + 1;
+        const mins = Number(((-4) * (Math.log(Math.max(rng(), 1e-7)) + Math.log(Math.max(rng(), 1e-7)) + Math.log(Math.max(rng(), 1e-7)))).toFixed(1));
+        const items = Math.max(0, Math.round(2.2 + randn(rng) * 1.4));
+        const pot = visits * 12 + items * 45 + randn(rng) * 30;
+        const bought = items > 0 && rng() < prob;
+        const buy = bought ? Number(Math.max(20, pot).toFixed(2)) : 0;
+        rows.push([visits, mins, items, buy]);
+      }
+
+      const buyers = rows.filter((r) => r[3] > 0);
+      const buyVals = buyers.map((r) => r[3]).sort((a, b) => a - b);
+      const cut = buyVals.length ? buyVals[Math.min(buyVals.length - 1, Math.floor((pct / 100) * buyVals.length))] : 0;
+      const highVal = rows.filter((r) => r[3] >= cut);
+      const medVisits = [...rows.map((r) => r[0])].sort((a, b) => a - b)[Math.floor(n / 2)];
+      const medMins = [...rows.map((r) => r[1])].sort((a, b) => a - b)[Math.floor(n / 2)];
+      const engagedNoBuy = rows.filter((r) => r[3] === 0 && (r[0] >= medVisits || r[1] >= medMins) && r[2] > 0);
+
+      const convRate = (buyers.length / n) * 100;
+      const ticket = mean(buyers.map((r) => r[3]));
+      const totalRev = rows.reduce((s, r) => s + r[3], 0);
+      const highRev = highVal.reduce((s, r) => s + r[3], 0);
+      const shareHigh = totalRev ? (highRev / totalRev) * 100 : 0;
+
+      document.getElementById("simKpis").innerHTML = [
+        ["Conversão da Base", fmtPct(convRate)],
+        ["Ticket Médio", fmtBRL(ticket)],
+        ["Receita Total", fmtBRL(totalRev)],
+        [`Share Alto Valor (P${pct})`, fmtPct(shareHigh)],
+      ].map(([l, v]) => `<div class="card kpi"><div class="label">${l}</div><div class="val">${v}</div></div>`).join("");
+
+      const colNames = ["visitas", "minutos", "itens", "compra"];
+      const avgCols = (arr) => colNames.map((_, c) => mean(arr.map((r) => r[c])));
+      const gAvg = avgCols(rows), hAvg = avgCols(highVal), eAvg = avgCols(engagedNoBuy);
+
+      document.getElementById("segBody").innerHTML = colNames
+        .map((name, i) => `
+          <tr>
+            <td><strong>${name}</strong></td>
+            <td>${gAvg[i].toFixed(2)}</td>
+            <td>${hAvg[i].toFixed(2)}</td>
+            <td>${eAvg[i].toFixed(2)}</td>
+          </tr>`)
+        .join("");
+
+      const corrAll = corrMatrix(rows);
+      const corrBuy = corrMatrix(buyers.length > 1 ? buyers : rows);
+      renderHeatmapSvg("heatmapAll", "Todos os usuários", corrAll);
+      renderHeatmapSvg("heatmapBuyers", "Apenas compradores", corrBuy);
+
+      const driver = Math.abs(corrBuy[2][3]) >= Math.abs(corrBuy[1][3]) ? "itens no carrinho" : "tempo de sessão";
+      const recs = [
+        { cls: "ok", area: "Marketing", title: `Alto Valor (top ${100 - pct}%)`, desc: "Programa de fidelidade, curadoria e acesso antecipado." },
+        { cls: "warn", area: "Produto / CRM", title: "Engajados sem compra", desc: "Recuperação de carrinho com gatilho claro e oferta direcionada." },
+        { cls: "ok", area: "UX / Checkout", title: `Driver principal: ${driver}`, desc: "Reduzir etapas de checkout e exibir frete/prazo cedo." },
+      ];
+      document.getElementById("simRecs").innerHTML = recs
+        .map((r) => `<div class="rec-card ${r.cls}"><div class="rec-area">${r.area}</div><div class="rec-title">${r.title}</div><div class="note">${r.desc}</div></div>`)
+        .join("");
+
+      lastSimData = { n, seed, prob, pct, convRate, ticket, totalRev, shareHigh, driver, colNames, gAvg, hAvg, eAvg, recs };
+    }
+
+    // Event listeners
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const dark = document.body.dataset.theme === "dark";
+      document.body.dataset.theme = dark ? "light" : "dark";
+      document.getElementById("themeToggle").textContent = dark ? "Tema: Claro" : "Tema: Escuro";
+    });
+
+    document.getElementById("calcForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderCampaign(computeCampaign(getInputs()), true);
+    });
+
+    document.getElementById("btnSalvarComp").addEventListener("click", () => {
+      const inp = getInputs();
+      const res = computeCampaign(inp);
+      renderCampaign(res, true);
+      if (res.errors.length) return;
+      historyItems.unshift({ id: Date.now(), ...inp });
+      renderHistory();
+    });
+
+    document.getElementById("btnAtualizarComp").addEventListener("click", () => {
+      if (editingId === null) return;
+      const inp = getInputs();
+      const res = computeCampaign(inp);
+      renderCampaign(res, true);
+      if (res.errors.length) return;
+      historyItems = historyItems.map((x) => (x.id === editingId ? { ...x, ...inp } : x));
+      setEditMode(null);
+    });
+
+    document.getElementById("btnSalvarNovaComp").addEventListener("click", () => {
+      const inp = getInputs();
+      const res = computeCampaign(inp);
+      renderCampaign(res, true);
+      if (res.errors.length) return;
+      historyItems.unshift({ id: Date.now() + 1, ...inp, campanha: `${inp.campanha} (cópia)` });
+      setEditMode(null);
+    });
+
+    document.getElementById("btnCancelarEdicao").addEventListener("click", () => setEditMode(null));
+
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+      setEditMode(null);
+      ["campanhaNome", "impressoes", "cliques", "conversoes", "custo", "receita"].forEach((id) => {
+        document.getElementById(id).value = id === "campanhaNome" ? "" : "0";
+      });
+      renderCampaign(computeCampaign(getInputs()), true);
+    });
+
+    document.getElementById("btnBridgeSim").addEventListener("click", () => {
+      const res = computeCampaign(getInputs());
+      const prob = Math.min(0.95, Math.max(0.05, Number((res.cvr / 100 || 0.65).toFixed(2))));
+      document.getElementById("simProb").value = prob;
+      document.getElementById("bridgeNote").style.display = "inline-flex";
+      document.getElementById("bridgeNote").textContent = `Ponte conceitual: CVR ${res.cvr.toFixed(2)}% -> prob. ${prob.toFixed(2)}`;
+      document.querySelector('.tab-btn[data-tab="sim"]').click();
+      runSimulation();
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportHistoryCsv);
+    document.getElementById("inputImportCsv").addEventListener("change", (e) => {
+      if (e.target.files?.[0]) importHistoryCsv(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnLimparHist").addEventListener("click", () => {
+      historyItems = [];
+      setEditMode(null);
+    });
+
+    ["simUsers", "simSeed", "simProb", "simPct"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", runSimulation);
+    });
+    document.getElementById("btnRodarSim").addEventListener("click", runSimulation);
+
+    document.getElementById("btnExportSimCsv").addEventListener("click", () => {
+      if (!lastSimData) return;
+      const d = lastSimData;
+      const lines = [
+        "secao,chave,valor",
+        `metadados,usuarios,${d.n}`,
+        `metadados,semente,${d.seed}`,
+        `metadados,prob_compra,${d.prob}`,
+        `metadados,percentil_alto_valor,${d.pct}`,
+        `metadados,conversao_pct,${d.convRate.toFixed(2)}`,
+        `metadados,ticket_medio,${d.ticket.toFixed(2)}`,
+        `metadados,receita_total,${d.totalRev.toFixed(2)}`,
+        `metadados,share_alto_valor_pct,${d.shareHigh.toFixed(2)}`,
+        `metadados,driver_principal,${d.driver}`,
+        "",
+        "secao,variavel,geral,alto_valor,engajados_sem_compra",
+        ...d.colNames.map((c, i) => `segmentacao,${c},${d.gAvg[i].toFixed(2)},${d.hAvg[i].toFixed(2)},${d.eAvg[i].toFixed(2)}`),
+        "",
+        "secao,area,titulo,acao",
+        ...d.recs.map((r) => `plano_acao,${r.area},${r.title},${r.desc}`),
+      ];
+      downloadCsv("resumo_simulacao_crm.csv", lines.map((l) => l.split(",").map(escapeCsv).join(",")).join("\n"));
+    });
+
+    // Inicialização
+    renderCampaign(computeCampaign(getInputs()), false);
+    renderHistory();
+    runSimulation();
+  </script>
+</body>
+</html>

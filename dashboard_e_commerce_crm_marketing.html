@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratório E-commerce, CRM & Marketing</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Ajustes finos para sliders e scroll suave */
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .dark input[type="range"] {
+      accent-color: #6366f1;
+    }
+    /* Transição suave para células do heatmap */
+    .heatmap-cell {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .heatmap-cell:hover {
+      transform: scale(1.03);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Executivo -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- Ícone inline SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            E-commerce, CRM & Marketing
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Dashboard interativo inspirado em <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] text-indigo-600 dark:text-indigo-400">analise_ecommerce_crm_v3.py</code>
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegação de Abas + Tema -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <nav class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700" aria-label="Modos de análise">
+          <button
+            id="tab-simulacao"
+            type="button"
+            onclick="mudarAba('simulacao')"
+            class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer"
+          >
+            Simulação & CRM
+          </button>
+          <button
+            id="tab-calculadora"
+            type="button"
+            onclick="mudarAba('calculadora')"
+            class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+          >
+            Calculadora de Campanha
+          </button>
+        </nav>
+
+        <!-- Toggle Tema Claro / Escuro -->
+        <button
+          id="btn-tema"
+          type="button"
+          onclick="alternarTema()"
+          title="Alternar tema claro/escuro"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          <!-- Sol (visível no modo escuro) -->
+          <svg id="icone-sol" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <!-- Lua (visível no modo claro) -->
+          <svg id="icone-lua" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: SIMULAÇÃO PADRÃO / PERSONALIZADA (500+ USUÁRIOS)               -->
+    <!-- ===================================================================== -->
+    <section id="painel-simulacao" class="space-y-6">
+
+      <!-- Painel de Controles da Simulação -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Parâmetros da Simulação</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Ajuste a base sintética determinística (4 variáveis: <code class="font-mono">visitas</code>, <code class="font-mono">minutos</code>, <code class="font-mono">itens</code>, <code class="font-mono">compra</code>).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="restaurarPadraoSimulacao()"
+              class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              Restaurar Padrão
+            </button>
+            <button
+              type="button"
+              onclick="gerarEAtualizarSimulacao()"
+              class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors cursor-pointer"
+            >
+              Gerar / Atualizar Análise
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Número de Usuários -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <label for="sim-n" class="font-medium text-slate-700 dark:text-slate-300">Número de usuários</label>
+              <span id="lbl-sim-n" class="font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">500</span>
+            </div>
+            <input id="sim-n" type="range" min="10" max="2000" step="10" value="500" class="w-full" oninput="sincronizarLabel('sim-n', 'lbl-sim-n')" />
+          </div>
+
+          <!-- Semente Aleatória -->
+          <div class="space-y-1.5">
+            <label for="sim-seed" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Semente aleatória (seed)</label>
+            <input id="sim-seed" type="number" min="0" step="1" value="42" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Probabilidade de Compra -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <label for="sim-prob" class="font-medium text-slate-700 dark:text-slate-300">Probabilidade de compra</label>
+              <span id="lbl-sim-prob" class="font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">0.65</span>
+            </div>
+            <input id="sim-prob" type="range" min="0.01" max="1.0" step="0.01" value="0.65" class="w-full" oninput="sincronizarLabel('sim-prob', 'lbl-sim-prob', 2)" />
+          </div>
+
+          <!-- Peso de cada visita -->
+          <div class="space-y-1.5">
+            <label for="sim-peso-visita" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Peso por visita (R$)</label>
+            <input id="sim-peso-visita" type="number" min="0" step="0.5" value="12.0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Peso de cada item -->
+          <div class="space-y-1.5">
+            <label for="sim-peso-item" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Peso por item no carrinho (R$)</label>
+            <input id="sim-peso-item" type="number" min="0" step="1" value="45.0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Percentil Alto Valor -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <label for="sim-percentil" class="font-medium text-slate-700 dark:text-slate-300">Percentil Alto Valor</label>
+              <span id="lbl-sim-percentil" class="font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">P80 (top 20%)</span>
+            </div>
+            <input id="sim-percentil" type="range" min="50" max="99" step="1" value="80" class="w-full" oninput="sincronizarLabelPercentil()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards de KPIs Principais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Taxa de Conversão</p>
+          <p id="kpi-conv" class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+          <p id="kpi-conv-sub" class="mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">-- compradores</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Ticket Médio</p>
+          <p id="kpi-ticket" class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Apenas compradores</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Receita Total</p>
+          <p id="kpi-receita" class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+          <p id="kpi-receita-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Base simulada</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Share Alto Valor</p>
+          <p id="kpi-share" class="mt-2 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">--</p>
+          <p id="kpi-corte" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Corte: --</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm sm:col-span-2 lg:col-span-1">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Principal Alavanca</p>
+          <p id="kpi-driver" class="mt-2 text-lg font-extrabold text-emerald-600 dark:text-emerald-400 capitalize leading-snug">--</p>
+          <p id="kpi-driver-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Correlação c/ compra</p>
+        </div>
+      </div>
+
+      <!-- Heatmaps de Correlação (Lado a Lado) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Correlação — Todos os usuários</h3>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Pearson</span>
+          </div>
+          <div id="heatmap-todos" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Correlação — Apenas compradores</h3>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">Sem zeros</span>
+          </div>
+          <div id="heatmap-compradores" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Legenda Coolwarm -->
+      <div class="flex items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <span>-1.00 (Negativa)</span>
+        <div class="w-44 h-2.5 rounded-full" style="background: linear-gradient(90deg, #3b4cc0 0%, #f7f7f7 50%, #b40426 100%);"></div>
+        <span>+1.00 (Positiva)</span>
+      </div>
+
+      <!-- Tabela de Segmentação -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Segmentação de Usuários (Médias por Coluna)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Comparação entre a base geral, clientes de alto valor e engajados sem compra.</p>
+          </div>
+          <div id="badges-segmentos" class="flex flex-wrap gap-2 text-xs font-semibold"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-5 py-3.5 font-semibold">Variável</th>
+                <th class="px-5 py-3.5 font-semibold text-right">Geral</th>
+                <th id="th-alto-valor" class="px-5 py-3.5 font-semibold text-right text-indigo-600 dark:text-indigo-400">Alto Valor</th>
+                <th class="px-5 py-3.5 font-semibold text-right text-amber-600 dark:text-amber-400">Engajados s/ Compra</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-segmentacao" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Plano de Ação por Área -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Plano de Ação por Área</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Recomendações executivas geradas dinamicamente com base na simulação atual.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-5 py-3.5 font-semibold">Área</th>
+                <th class="px-5 py-3.5 font-semibold">Segmento / Evidência</th>
+                <th class="px-5 py-3.5 font-semibold">Ação recomendada</th>
+                <th class="px-5 py-3.5 font-semibold">Como medir sucesso</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-plano" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: CALCULADORA DE MÉTRICAS DE CAMPANHA (COM ALERTAS DE FUNIL)     -->
+    <!-- ===================================================================== -->
+    <section id="painel-calculadora" class="hidden space-y-6">
+
+      <!-- Presets Rápidos -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1">Cenários Rápidos de Teste (Presets)</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">Carregue casos de caminho feliz, caminho triste ou borda para validar o comportamento das métricas.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="aplicarPreset('feliz')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer">
+            Caminho Feliz
+          </button>
+          <button type="button" onclick="aplicarPreset('triste')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer">
+            Caminho Triste
+          </button>
+          <button type="button" onclick="aplicarPreset('custo_zero')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer">
+            Custo Zero (Orgânico)
+          </button>
+          <button type="button" onclick="aplicarPreset('sem_cliques')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+            Sem Cliques
+          </button>
+          <button type="button" onclick="aplicarPreset('inconsistencia')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer">
+            Inconsistência de Funil
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário + Resultados -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Entradas -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Dados da Campanha</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aceita ponto ou vírgula como decimal. O cálculo é atualizado em tempo real.</p>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label for="calc-impressoes" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Impressões</label>
+              <input id="calc-impressoes" type="text" inputmode="decimal" value="100000" oninput="calcularCampanha()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+            </div>
+
+            <div>
+              <label for="calc-cliques" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Cliques</label>
+              <input id="calc-cliques" type="text" inputmode="decimal" value="3500" oninput="calcularCampanha()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+            </div>
+
+            <div>
+              <label for="calc-conversoes" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Conversões (compras)</label>
+              <input id="calc-conversoes" type="text" inputmode="decimal" value="140" oninput="calcularCampanha()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+            </div>
+
+            <div>
+              <label for="calc-custo" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Investimento / Custo (R$)</label>
+              <input id="calc-custo" type="text" inputmode="decimal" value="4200" oninput="calcularCampanha()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+            </div>
+
+            <div>
+              <label for="calc-receita" class="block text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Receita gerada (R$)</label>
+              <input id="calc-receita" type="text" inputmode="decimal" value="28000" oninput="calcularCampanha()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <!-- KPIs Calculados + Alertas -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Box de Alertas de Consistência -->
+          <div id="box-alertas" class="hidden rounded-2xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 p-4 sm:p-5 text-amber-900 dark:text-amber-200">
+            <div class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              <div>
+                <h4 class="text-sm font-bold">Alertas de Consistência de Funil</h4>
+                <ul id="lista-alertas" class="mt-1.5 text-xs sm:text-sm list-disc list-inside space-y-1"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid de KPIs da Campanha -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CTR</p>
+              <p id="out-ctr" class="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Taxa de cliques</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CVR</p>
+              <p id="out-cvr" class="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Taxa de conversão</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CPC</p>
+              <p id="out-cpc" class="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Custo por clique</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CPM</p>
+              <p id="out-cpm" class="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Por mil impressões</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CPA</p>
+              <p id="out-cpa" class="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Custo p/ conversão</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Ticket Médio</p>
+              <p id="out-ticket" class="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Receita / conversão</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ROAS</p>
+              <p id="out-roas" class="mt-1.5 text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Retorno s/ mídia</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ROI</p>
+              <p id="out-roi" class="mt-1.5 text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">--</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Retorno líquido %</p>
+            </div>
+          </div>
+
+          <!-- Resumo do Diagnóstico -->
+          <div id="card-diagnostico" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Leitura Executiva</h4>
+            <p id="texto-diagnostico" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">--</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span>Laboratório E-commerce, CRM & Marketing — Execução 100% local no navegador.</span>
+      <span>Compatível com o CLI <code class="font-mono text-indigo-600 dark:text-indigo-400">analise_ecommerce_crm_v3.py</code></span>
+    </div>
+  </footer>
+
+  <!-- Lógica JavaScript -->
+  <script>
+    // =========================================================================
+    // 1. UTILITÁRIOS DE TEMA, ABAS E FORMATAÇÃO
+    // =========================================================================
+    function alternarTema() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('icone-sol').classList.toggle('hidden', !isDark);
+      document.getElementById('icone-lua').classList.toggle('hidden', isDark);
+    }
+
+    function mudarAba(aba) {
+      const sim = document.getElementById('painel-simulacao');
+      const calc = document.getElementById('painel-calculadora');
+      const tabSim = document.getElementById('tab-simulacao');
+      const tabCalc = document.getElementById('tab-calculadora');
+
+      const ativo = ['bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm'];
+      const inativo = ['text-slate-600', 'dark:text-slate-300', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+      if (aba === 'simulacao') {
+        sim.classList.remove('hidden');
+        calc.classList.add('hidden');
+        tabSim.classList.add(...ativo);
+        tabSim.classList.remove(...inativo);
+        tabCalc.classList.remove(...ativo);
+        tabCalc.classList.add(...inativo);
+      } else {
+        calc.classList.remove('hidden');
+        sim.classList.add('hidden');
+        tabCalc.classList.add(...ativo);
+        tabCalc.classList.remove(...inativo);
+        tabSim.classList.remove(...ativo);
+        tabSim.classList.add(...inativo);
+      }
+    }
+
+    function formatarBRL(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function sincronizarLabel(idInput, idLabel, casas = 0) {
+      const val = parseFloat(document.getElementById(idInput).value);
+      document.getElementById(idLabel).textContent = casas > 0 ? val.toFixed(casas) : Math.round(val);
+    }
+
+    function sincronizarLabelPercentil() {
+      const p = parseInt(document.getElementById('sim-percentil').value, 10);
+      document.getElementById('lbl-sim-percentil').textContent = `P${p} (top ${100 - p}%)`;
+    }
+
+    // =========================================================================
+    // 2. GERADOR PSEUDO-ALEATÓRIO DETERMINÍSTICO (PRNG) + DISTRIBUIÇÕES
+    // =========================================================================
+    function criarPRNG(semente) {
+      // Mulberry32: rápido, determinístico e com boa distribuição estatística
+      let a = (semente >>> 0) || 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randNormal(rng, media = 0, desvio = 1) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      return media + z * desvio;
+    }
+
+    function randPoisson(rng, lam) {
+      const L = Math.exp(-lam);
+      let k = 0;
+      let p = 1.0;
+      do {
+        k++;
+        p *= rng();
+      } while (p > L);
+      return k - 1;
+    }
+
+    function randGamma(rng, shape, scale) {
+      // Método de Marsaglia e Tsang para shape >= 1
+      const d = shape - 1 / 3;
+      const c = 1 / Math.sqrt(9 * d);
+      while (true) {
+        let x, v;
+        do {
+          x = randNormal(rng, 0, 1);
+          v = 1 + c * x;
+        } while (v <= 0);
+        v = v * v * v;
+        const u = rng();
+        if (u < 1 - 0.0331 * x * x * x * x) return d * v * scale;
+        if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v * scale;
+      }
+    }
+
+    function randInt(rng, min, maxExclusivo) {
+      return min + Math.floor(rng() * (maxExclusivo - min));
+    }
+
+    // Estatísticas básicas
+    function media(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((acc, v) => acc + v, 0) / arr.length;
+    }
+
+    function mediana(arr) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function percentil(arr, p) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const idx = (p / 100) * (sorted.length - 1);
+      const low = Math.floor(idx);
+      const high = Math.ceil(idx);
+      if (low === high) return sorted[low];
+      return sorted[low] + (sorted[high] - sorted[low]) * (idx - low);
+    }
+
+    function correlacaoPearson(x, y) {
+      const n = x.length;
+      if (n < 2) return 0;
+      const mx = media(x);
+      const my = media(y);
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = x[i] - mx;
+        const dy = y[i] - my;
+        num += dx * dy;
+        dx2 += dx * dx;
+        dy2 += dy * dy;
+      }
+      const den = Math.sqrt(dx2 * dy2);
+      return den === 0 ? 0 : num / den;
+    }
+
+    function matrizCorrelacao(colunasDados) {
+      const k = colunasDados.length;
+      const mat = Array.from({ length: k }, () => Array(k).fill(0));
+      for (let i = 0; i < k; i++) {
+        for (let j = 0; j < k; j++) {
+          mat[i][j] = i === j ? 1.0 : correlacaoPearson(colunasDados[i], colunasDados[j]);
+        }
+      }
+      return mat;
+    }
+
+    // Escala coolwarm (-1 azul -> 0 branco -> +1 vermelho)
+    function corCoolwarm(val) {
+      const v = Math.max(-1, Math.min(1, val));
+      let r, g, b;
+      if (v >= 0) {
+        r = Math.round(247 + (180 - 247) * v);
+        g = Math.round(247 + (4 - 247) * v);
+        b = Math.round(247 + (38 - 247) * v);
+      } else {
+        const t = -v;
+        r = Math.round(247 + (59 - 247) * t);
+        g = Math.round(247 + (76 - 247) * t);
+        b = Math.round(247 + (192 - 247) * t);
+      }
+      const texto = Math.abs(v) > 0.52 ? '#ffffff' : '#0f172a';
+      return { bg: `rgb(${r}, ${g}, ${b})`, text: texto };
+    }
+
+    function renderizarHeatmap(containerId, matriz, nomes) {
+      const el = document.getElementById(containerId);
+      let html = '<div class="grid grid-cols-5 gap-1.5 min-w-[280px]">';
+      // Cabeçalho vazio + nomes das colunas
+      html += '<div></div>';
+      for (const nome of nomes) {
+        html += `<div class="text-[11px] font-semibold text-center text-slate-500 dark:text-slate-400 uppercase pb-1">${nome}</div>`;
+      }
+      // Linhas
+      for (let i = 0; i < nomes.length; i++) {
+        html += `<div class="text-[11px] font-semibold text-right pr-2 flex items-center justify-end text-slate-500 dark:text-slate-400 uppercase">${nomes[i]}</div>`;
+        for (let j = 0; j < nomes.length; j++) {
+          const v = matriz[i][j];
+          const { bg, text } = corCoolwarm(v);
+          html += `
+            <div
+              class="heatmap-cell h-14 sm:h-16 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold tabular-nums cursor-default border border-black/5"
+              style="background-color: ${bg}; color: ${text};"
+              title="${nomes[i]} × ${nomes[j]}: ${v.toFixed(3)}"
+            >
+              ${v.toFixed(2)}
+            </div>
+          `;
+        }
+      }
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 3. EXECUÇÃO DA SIMULAÇÃO E ATUALIZAÇÃO DO DASHBOARD
+    // =========================================================================
+    function restaurarPadraoSimulacao() {
+      document.getElementById('sim-n').value = 500;
+      document.getElementById('sim-seed').value = 42;
+      document.getElementById('sim-prob').value = 0.65;
+      document.getElementById('sim-peso-visita').value = 12.0;
+      document.getElementById('sim-peso-item').value = 45.0;
+      document.getElementById('sim-percentil').value = 80;
+
+      sincronizarLabel('sim-n', 'lbl-sim-n');
+      sincronizarLabel('sim-prob', 'lbl-sim-prob', 2);
+      sincronizarLabelPercentil();
+      gerarEAtualizarSimulacao();
+    }
+
+    function gerarEAtualizarSimulacao() {
+      const n = Math.min(2000, Math.max(10, parseInt(document.getElementById('sim-n').value, 10) || 500));
+      const seed = parseInt(document.getElementById('sim-seed').value, 10) || 0;
+      const probCompra = Math.min(1.0, Math.max(0.01, parseFloat(document.getElementById('sim-prob').value) || 0.65));
+      const pesoVisita = Math.max(0, parseFloat(document.getElementById('sim-peso-visita').value) || 0);
+      const pesoItem = Math.max(0, parseFloat(document.getElementById('sim-peso-item').value) || 0);
+      const pAlto = Math.min(99, Math.max(50, parseInt(document.getElementById('sim-percentil').value, 10) || 80));
+
+      const rng = criarPRNG(seed);
+      const nomes = ['visitas', 'minutos', 'itens', 'compra'];
+      const visitas = [];
+      const minutos = [];
+      const itens = [];
+      const compra = [];
+
+      for (let i = 0; i < n; i++) {
+        const v = randInt(rng, 1, 25);
+        const m = Math.round(randGamma(rng, 2.5, 4.0) * 10) / 10;
+        const it = randPoisson(rng, 2.2);
+        const pot = v * pesoVisita + it * pesoItem + randNormal(rng, 0, 30);
+        const comprou = it > 0 && rng() < probCompra;
+        const val = comprou ? Math.round(Math.max(20.0, pot) * 100) / 100 : 0.0;
+
+        visitas.push(v);
+        minutos.push(m);
+        itens.push(it);
+        compra.push(val);
+      }
+
+      // Separação de compradores
+      const idxCompradores = [];
+      for (let i = 0; i < n; i++) {
+        if (compra[i] > 0) idxCompradores.push(i);
+      }
+
+      const comprasValidas = idxCompradores.map(i => compra[i]);
+      const taxaConv = (idxCompradores.length / n) * 100;
+      const ticketMedio = media(comprasValidas);
+      const receitaTotal = comprasValidas.reduce((a, b) => a + b, 0);
+
+      // Segmentação: Alto Valor (top X%) e Engajados sem Compra
+      const corteAltoValor = percentil(comprasValidas, pAlto);
+      const medVisitas = mediana(visitas);
+      const medMinutos = mediana(minutos);
+
+      const idxAltoValor = [];
+      const idxEngajadosSemCompra = [];
+      for (let i = 0; i < n; i++) {
+        if (compra[i] >= corteAltoValor && compra[i] > 0) {
+          idxAltoValor.push(i);
+        }
+        if (compra[i] === 0 && (visitas[i] >= medVisitas || minutos[i] >= medMinutos) && itens[i] > 0) {
+          idxEngajadosSemCompra.push(i);
+        }
+      }
+
+      const receitaAltoValor = idxAltoValor.reduce((acc, i) => acc + compra[i], 0);
+      const shareAltoValor = receitaTotal > 0 ? (receitaAltoValor / receitaTotal) * 100 : 0;
+
+      // Matrizes de correlação
+      const corrTodos = matrizCorrelacao([visitas, minutos, itens, compra]);
+      const corrComp = matrizCorrelacao([
+        idxCompradores.map(i => visitas[i]),
+        idxCompradores.map(i => minutos[i]),
+        idxCompradores.map(i => itens[i]),
+        idxCompradores.map(i => compra[i]),
+      ]);
+
+      const rMinutos = corrComp[1][3];
+      const rItens = corrComp[2][3];
+      const driver = Math.abs(rItens) >= Math.abs(rMinutos) ? 'itens no carrinho' : 'tempo de sessão';
+
+      // Atualiza KPIs
+      document.getElementById('kpi-conv').textContent = `${taxaConv.toFixed(1)}%`;
+      document.getElementById('kpi-conv-sub').textContent = `${idxCompradores.length} compradores de ${n}`;
+      document.getElementById('kpi-ticket').textContent = formatarBRL(ticketMedio);
+      document.getElementById('kpi-receita').textContent = formatarBRL(receitaTotal);
+      document.getElementById('kpi-share').textContent = `${shareAltoValor.toFixed(1)}%`;
+      document.getElementById('kpi-corte').textContent = `Corte P${pAlto}: ${formatarBRL(corteAltoValor)}`;
+      document.getElementById('kpi-driver').textContent = driver;
+      document.getElementById('kpi-driver-sub').textContent = `r(itens)=${rItens.toFixed(2)} | r(min)=${rMinutos.toFixed(2)}`;
+
+      // Renderiza Heatmaps
+      renderizarHeatmap('heatmap-todos', corrTodos, nomes);
+      renderizarHeatmap('heatmap-compradores', corrComp, nomes);
+
+      // Atualiza Tabela de Segmentação
+      document.getElementById('th-alto-valor').textContent = `Alto Valor (top ${100 - pAlto}%)`;
+      document.getElementById('badges-segmentos').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Alto Valor: ${idxAltoValor.length}</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">Engajados s/ Compra: ${idxEngajadosSemCompra.length}</span>
+      `;
+
+      const colsObj = [
+        { label: 'Visitas', arr: visitas, money: false },
+        { label: 'Minutos na sessão', arr: minutos, money: false },
+        { label: 'Itens no carrinho', arr: itens, money: false },
+        { label: 'Valor da compra', arr: compra, money: true },
+      ];
+
+      document.getElementById('tbody-segmentacao').innerHTML = colsObj.map(col => {
+        const mGeral = media(col.arr);
+        const mAlto = media(idxAltoValor.map(i => col.arr[i]));
+        const mEng = media(idxEngajadosSemCompra.map(i => col.arr[i]));
+        const fmt = v => col.money ? formatarBRL(v) : v.toFixed(2);
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="px-5 py-3.5 font-medium text-slate-900 dark:text-white">${col.label}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmt(mGeral)}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-indigo-600 dark:text-indigo-400">${fmt(mAlto)}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-amber-600 dark:text-amber-400">${fmt(mEng)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Atualiza Plano de Ação
+      const planos = [
+        {
+          area: 'Marketing',
+          badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+          evidencia: `Alto Valor (top ${100 - pAlto}% dos compradores)`,
+          acao: 'Programa de fidelidade, acesso antecipado e curadoria em vez de desconto genérico.',
+          metrica: 'Retenção (recompra) e margem bruta do segmento.',
+        },
+        {
+          area: 'Produto / CRM',
+          badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+          evidencia: `${idxEngajadosSemCompra.length} engajados sem compra (compra == 0, com itens/tempo)`,
+          acao: 'Recuperação de carrinho com gatilho claro (frete progressivo ou cupom temporário).',
+          metrica: 'Taxa de recuperação de carrinho e conversão do grupo.',
+        },
+        {
+          area: 'UX / Checkout',
+          badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+          evidencia: `Principal driver numérico: ${driver}`,
+          acao: 'Teste A/B simplificando etapas do carrinho e exibindo frete/prazo antes do fechamento.',
+          metrica: 'Queda no abandono de checkout e alta no ticket médio.',
+        },
+      ];
+
+      document.getElementById('tbody-plano').innerHTML = planos.map(p => `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="px-5 py-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${p.badge}">${p.area}</span></td>
+          <td class="px-5 py-4 text-slate-700 dark:text-slate-300 font-medium">${p.evidencia}</td>
+          <td class="px-5 py-4 text-slate-600 dark:text-slate-400">${p.acao}</td>
+          <td class="px-5 py-4 text-slate-600 dark:text-slate-400">${p.metrica}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. CALCULADORA DE MÉTRICAS DE CAMPANHA (COM ALERTAS DE FUNIL)
+    // =========================================================================
+    function lerNumeroInput(id) {
+      const bruto = document.getElementById(id).value.trim().replace(',', '.');
+      if (bruto === '') return 0;
+      const val = parseFloat(bruto);
+      return Number.isFinite(val) && val >= 0 ? val : 0;
+    }
+
+    function aplicarPreset(tipo) {
+      const presets = {
+        feliz: { imp: 250000, cli: 10000, conv: 500, custo: 15000, rec: 90000 },
+        triste: { imp: 500000, cli: 2500, conv: 10, custo: 12000, rec: 1500 },
+        custo_zero: { imp: 30000, cli: 1500, conv: 60, custo: 0, rec: 9000 },
+        sem_cliques: { imp: 80000, cli: 0, conv: 0, custo: 2000, rec: 0 },
+        inconsistencia: { imp: 1000, cli: 2500, conv: 100, custo: 500, rec: 2000 },
+      };
+      const p = presets[tipo];
+      if (!p) return;
+      document.getElementById('calc-impressoes').value = p.imp;
+      document.getElementById('calc-cliques').value = p.cli;
+      document.getElementById('calc-conversoes').value = p.conv;
+      document.getElementById('calc-custo').value = p.custo;
+      document.getElementById('calc-receita').value = p.rec;
+      calcularCampanha();
+    }
+
+    function calcularCampanha() {
+      const impressoes = lerNumeroInput('calc-impressoes');
+      const cliques = lerNumeroInput('calc-cliques');
+      const conversoes = lerNumeroInput('calc-conversoes');
+      const custo = lerNumeroInput('calc-custo');
+      const receita = lerNumeroInput('calc-receita');
+
+      const div = (n, d) => (d !== 0 ? n / d : 0);
+
+      const ctr = div(cliques, impressoes) * 100;
+      const cvr = div(conversoes, cliques) * 100;
+      const cpc = div(custo, cliques);
+      const cpm = div(custo, impressoes) * 1000;
+      const cpa = div(custo, conversoes);
+      const ticket = div(receita, conversoes);
+
+      document.getElementById('out-ctr').textContent = `${ctr.toFixed(2)}%`;
+      document.getElementById('out-cvr').textContent = `${cvr.toFixed(2)}%`;
+      document.getElementById('out-cpc').textContent = formatarBRL(cpc);
+      document.getElementById('out-cpm').textContent = formatarBRL(cpm);
+      document.getElementById('out-cpa').textContent = formatarBRL(cpa);
+      document.getElementById('out-ticket').textContent = formatarBRL(ticket);
+
+      const elRoas = document.getElementById('out-roas');
+      const elRoi = document.getElementById('out-roi');
+      const elDiag = document.getElementById('texto-diagnostico');
+
+      if (custo > 0) {
+        const roas = div(receita, custo);
+        const roi = div(receita - custo, custo) * 100;
+        elRoas.textContent = `${roas.toFixed(2)}x`;
+        elRoi.textContent = `${roi.toFixed(2)}%`;
+
+        elRoas.className = `mt-1.5 text-xl font-extrabold tabular-nums ${roas >= 1 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400'}`;
+        elRoi.className = `mt-1.5 text-xl font-extrabold tabular-nums ${roi >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+        if (roi > 0) {
+          elDiag.textContent = `Campanha rentável: retorno de ${roas.toFixed(2)}x sobre o investimento em mídia (ROI líquido de ${roi.toFixed(2)}%). Compare o CPA (${formatarBRL(cpa)}) com o ticket médio (${formatarBRL(ticket)}) para avaliar margem de escala.`;
+        } else {
+          elDiag.textContent = `Atenção: campanha abaixo do ponto de equilíbrio (ROAS ${roas.toFixed(2)}x | ROI ${roi.toFixed(2)}%). O CPA (${formatarBRL(cpa)}) está pressionando a receita gerada — revise segmentação, criativos ou taxa de conversão da landing page.`;
+        }
+      } else {
+        elRoas.textContent = 'N/A (custo 0)';
+        elRoi.textContent = 'N/A (custo 0)';
+        elRoas.className = 'mt-1.5 text-base sm:text-lg font-extrabold text-slate-500 dark:text-slate-400';
+        elRoi.className = 'mt-1.5 text-base sm:text-lg font-extrabold text-slate-500 dark:text-slate-400';
+        elDiag.textContent = `Sem investimento registrado (custo = R$ 0,00). ROAS e ROI são exibidos como "N/A (custo 0)" para evitar divisão por zero mascarada. Cenário típico de tráfego orgânico, e-mail próprio ou cupom sem mídia paga.`;
+      }
+
+      // Alertas de consistência de funil
+      const alertas = [];
+      if (cliques > impressoes && impressoes > 0) {
+        alertas.push('Cliques maiores que Impressões (CTR > 100%).');
+      }
+      if (conversoes > cliques && cliques > 0) {
+        alertas.push('Conversões maiores que Cliques (CVR > 100%).');
+      }
+      if (impressoes === 0 && cliques > 0) {
+        alertas.push('Há cliques registrados com Impressões = 0.');
+      }
+      if (cliques === 0 && conversoes > 0) {
+        alertas.push('Há conversões registradas com Cliques = 0.');
+      }
+
+      const boxAlertas = document.getElementById('box-alertas');
+      const listaAlertas = document.getElementById('lista-alertas');
+      if (alertas.length > 0) {
+        boxAlertas.classList.remove('hidden');
+        listaAlertas.innerHTML = alertas.map(a => `<li>${a}</li>`).join('');
+      } else {
+        boxAlertas.classList.add('hidden');
+        listaAlertas.innerHTML = '';
+      }
+    }
+
+    // Inicialização ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+      gerarEAtualizarSimulacao();
+      calcularCampanha();
+    });
+  </script>
+</body>
+</html>

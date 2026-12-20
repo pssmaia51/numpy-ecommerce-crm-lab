@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratório E-commerce, CRM &amp; Marketing</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS (TEMA CLARO & ESCURO) — SEM DEPENDÊNCIAS EXTERNAS
+       ========================================================================= */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-input: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+
+      --success: #059669;
+      --success-hover: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fcd34d;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(99, 102, 241, 0.4);
+
+      --success: #10b981;
+      --success-hover: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.38);
+
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.4);
+
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.38);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    /* =========================================================================
+       2. RESET E FLUXO NORMAL (ZERO SOBREPOSIÇÃO)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    main,
+    section,
+    .card,
+    .kpi-card,
+    .grid-2 > *,
+    .grid-3 > *,
+    .grid-4 > *,
+    .grid-5 > *,
+    .header-inner > * {
+      min-width: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       3. CABEÇALHO E NAVEGAÇÃO
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #10b981);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .code-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-btn:hover {
+      background-color: var(--border);
+    }
+
+    /* =========================================================================
+       4. LAYOUT PRINCIPAL E CARDS
+       ========================================================================= */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+    }
+
+    .card-table {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .card-table-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       5. GRIDS RESPONSIVOS
+       ========================================================================= */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .grid-2,
+      .grid-3,
+      .grid-5 {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        padding: 12px 14px;
+      }
+      .container {
+        padding: 16px 14px 32px;
+      }
+    }
+
+    /* =========================================================================
+       6. FORMULÁRIOS, INPUTS E BOTÕES
+       ========================================================================= */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input.mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-value {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: var(--success-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-surface-alt);
+    }
+
+    .btn-outline-success {
+      background-color: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .btn-outline-danger {
+      background-color: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    /* =========================================================================
+       7. BADGES, BANNERS, ALERTAS E RECOMENDAÇÕES
+       ========================================================================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-success {
+      background-color: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-warning {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+
+    .badge-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge-muted {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rec-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rec-item.sev-critico {
+      border-color: var(--danger-border);
+      background-color: var(--danger-soft);
+    }
+
+    .rec-item.sev-atencao {
+      border-color: var(--warning-border);
+      background-color: var(--warning-soft);
+    }
+
+    .rec-item.sev-saudavel {
+      border-color: var(--success-border);
+      background-color: var(--success-soft);
+    }
+
+    .rec-item.sev-info {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+    }
+
+    .rec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rec-area {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .rec-body {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .rec-metric {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .banner-edit {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .alert-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background-color: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+    }
+
+    .alert-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .alert-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* =========================================================================
+       8. KPI CARDS
+       ========================================================================= */
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.success { color: var(--success); }
+    .kpi-value.danger { color: var(--danger); }
+    .kpi-value.muted { color: var(--text-muted); font-size: 1rem; }
+    .kpi-value.text-mode { font-family: var(--font-sans); font-size: 1.05rem; text-transform: capitalize; }
+
+    .kpi-sub {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       9. FUNIL VISUAL PROPORCIONAL
+       ========================================================================= */
+    .funnel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .funnel-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .funnel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .funnel-track {
+      width: 100%;
+      height: 22px;
+      border-radius: 8px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .funnel-fill {
+      height: 100%;
+      border-radius: 7px;
+      transition: width 0.25s ease;
+    }
+
+    .fill-imp { background-color: #4f46e5; }
+    .fill-cli { background-color: #0284c7; }
+    .fill-conv { background-color: #059669; }
+
+    /* =========================================================================
+       10. TABELAS COM WRAPPER DE SCROLL HORIZONTAL
+       ========================================================================= */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    thead {
+      background-color: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 12px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-surface-alt);
+    }
+
+    tbody tr.row-editing {
+      background-color: var(--accent-soft);
+    }
+
+    tbody tr.row-editing td:first-child {
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .center {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .table-empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       11. HEATMAPS DE CORRELAÇÃO (SVG RESPONSIVO SEM SOBREPOSIÇÃO)
+       ========================================================================= */
+    .heatmap-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .heatmap-svg {
+      display: block;
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .legend-gradient {
+      width: 180px;
+      height: 10px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, #3b4cc0 0%, #f7f7f7 50%, #b40426 100%);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       12. RODAPÉ
+       ========================================================================= */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      padding: 16px 20px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER                                                                -->
+  <!-- ===================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M7 16v-5" />
+            <path d="M12 16V8" />
+            <path d="M17 16v-3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">E-commerce, CRM &amp; Marketing</h1>
+          <p class="brand-subtitle">
+            Versão web 100% offline alinhada ao CLI <span class="code-pill">analise_ecommerce_crm_v3.py</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <nav class="tabs" aria-label="Abas do dashboard">
+          <button id="tab-calculadora" type="button" class="tab-btn active" onclick="mudarAba('calculadora')">
+            Calculadora de Campanha Real
+          </button>
+          <button id="tab-simulacao" type="button" class="tab-btn" onclick="mudarAba('simulacao')">
+            Simulação &amp; CRM (Base 500)
+          </button>
+        </nav>
+
+        <button id="btn-tema" type="button" class="theme-btn" onclick="alternarTema()" title="Alternar tema claro/escuro">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Escuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL                                                    -->
+  <!-- ===================================================================== -->
+  <main class="container">
+
+    <!-- =================================================================== -->
+    <!-- ABA 1: CALCULADORA DE CAMPANHA REAL                                 -->
+    <!-- =================================================================== -->
+    <section id="painel-calculadora" class="tab-panel">
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Parâmetros da Campanha Real</h2>
+            <p class="card-desc">
+              Informe os valores livremente (aceita vírgula ou ponto decimal, ex.: <span class="code-pill">12,50</span> ou <span class="code-pill">12.50</span>).
+            </p>
+          </div>
+          <span id="badge-status" class="badge badge-success hidden">Calculado ✓</span>
+        </div>
+
+        <div id="banner-edicao" class="banner banner-edit hidden">
+          <span>Editando campanha salva: <strong id="banner-edicao-nome"></strong></span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="cancelarEdicao()">Cancelar Edição</button>
+        </div>
+
+        <form id="form-campanha" onsubmit="aoSubmeterCampanha(event)" novalidate>
+          <div class="grid-3">
+            <div class="field">
+              <label for="calc-nome">Nome da Campanha</label>
+              <input id="calc-nome" type="text" class="field-input" value="Campanha Exemplo — Busca/E-mail" placeholder="Ex.: Black Friday — Instagram" />
+            </div>
+
+            <div class="field">
+              <label for="calc-impressoes">Impressões</label>
+              <input id="calc-impressoes" type="text" inputmode="decimal" class="field-input mono" value="100000" placeholder="0" />
+            </div>
+
+            <div class="field">
+              <label for="calc-cliques">Cliques</label>
+              <input id="calc-cliques" type="text" inputmode="decimal" class="field-input mono" value="3500" placeholder="0" />
+            </div>
+
+            <div class="field">
+              <label for="calc-conversoes">Conversões (compras)</label>
+              <input id="calc-conversoes" type="text" inputmode="decimal" class="field-input mono" value="140" placeholder="0" />
+            </div>
+
+            <div class="field">
+              <label for="calc-custo">Investimento / Custo (R$)</label>
+              <input id="calc-custo" type="text" inputmode="decimal" class="field-input mono" value="4200" placeholder="0,00" />
+            </div>
+
+            <div class="field">
+              <label for="calc-receita">Receita gerada (R$)</label>
+              <input id="calc-receita" type="text" inputmode="decimal" class="field-input mono" value="28000" placeholder="0,00" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button id="btn-calcular" type="submit" class="btn btn-primary">
+              Calcular / Atualizar
+            </button>
+            <button id="btn-salvar" type="button" class="btn btn-success" onclick="salvarNaComparacao()">
+              Salvar na Comparação
+            </button>
+            <button id="btn-salvar-nova" type="button" class="btn btn-outline-success hidden" onclick="salvarComoNova()">
+              Salvar como Nova
+            </button>
+            <button id="btn-cancelar-edicao" type="button" class="btn btn-outline hidden" onclick="cancelarEdicao()">
+              Cancelar Edição
+            </button>
+            <button type="button" class="btn btn-outline" onclick="limparCamposCampanha()">
+              Limpar Campos
+            </button>
+          </div>
+        </form>
+
+        <div id="box-alertas" class="alert-box hidden" role="alert">
+          <h4>Alertas de Consistência de Funil / Validação</h4>
+          <ul id="lista-alertas"></ul>
+        </div>
+      </div>
+
+      <!-- 8 KPI Cards -->
+      <div class="grid-4">
+        <div class="kpi-card">
+          <p class="kpi-label">CTR</p>
+          <p id="out-ctr" class="kpi-value">--</p>
+          <p class="kpi-sub">Taxa de cliques</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">CVR</p>
+          <p id="out-cvr" class="kpi-value">--</p>
+          <p class="kpi-sub">Taxa de conversão</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">CPC</p>
+          <p id="out-cpc" class="kpi-value">--</p>
+          <p class="kpi-sub">Custo por clique</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">CPM</p>
+          <p id="out-cpm" class="kpi-value">--</p>
+          <p class="kpi-sub">Custo por mil impressões</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">CPA</p>
+          <p id="out-cpa" class="kpi-value">--</p>
+          <p class="kpi-sub">Custo por conversão</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">Ticket Médio</p>
+          <p id="out-ticket" class="kpi-value">--</p>
+          <p class="kpi-sub">Receita / conversão</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">ROAS</p>
+          <p id="out-roas" class="kpi-value accent">--</p>
+          <p class="kpi-sub">Retorno sobre mídia</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">ROI</p>
+          <p id="out-roi" class="kpi-value success">--</p>
+          <p class="kpi-sub">Retorno líquido (%)</p>
+        </div>
+      </div>
+
+      <!-- Funil Visual + Leitura Executiva -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Funil Visual da Campanha</h3>
+              <p class="card-desc">Proporção entre etapas (Impressões → Cliques → Conversões)</p>
+            </div>
+          </div>
+
+          <div class="funnel-list">
+            <div class="funnel-item">
+              <div class="funnel-meta">
+                <span><strong>1. Impressões</strong></span>
+                <span id="funil-imp-txt" class="code-pill">--</span>
+              </div>
+              <div class="funnel-track">
+                <div id="funil-imp-bar" class="funnel-fill fill-imp" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="funnel-item">
+              <div class="funnel-meta">
+                <span><strong>2. Cliques</strong> <span id="funil-ctr-badge" style="color: var(--accent); font-family: var(--font-mono); font-size: 0.78rem;"></span></span>
+                <span id="funil-cli-txt" class="code-pill">--</span>
+              </div>
+              <div class="funnel-track">
+                <div id="funil-cli-bar" class="funnel-fill fill-cli" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="funnel-item">
+              <div class="funnel-meta">
+                <span><strong>3. Conversões</strong> <span id="funil-cvr-badge" style="color: var(--success); font-family: var(--font-mono); font-size: 0.78rem;"></span></span>
+                <span id="funil-conv-txt" class="code-pill">--</span>
+              </div>
+              <div class="funnel-track">
+                <div id="funil-conv-bar" class="funnel-fill fill-conv" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Leitura Executiva</h3>
+              <p class="card-desc">Diagnóstico automático baseado nos valores calculados</p>
+            </div>
+          </div>
+          <p id="texto-diagnostico" style="margin: 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65;">--</p>
+        </div>
+      </div>
+
+      <!-- Plano de Ação / Recomendações Executivas da Campanha -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Plano de Ação / Recomendações Executivas da Campanha</h3>
+            <p class="card-desc">
+              Gerado dinamicamente pelas métricas agregadas desta campanha (sem misturar correlação de Pearson da base de usuários).
+            </p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="abrirSimulacaoComPonte()">
+            Simular CVR/Ticket no CRM
+          </button>
+        </div>
+
+        <div id="lista-recomendacoes-campanha" class="rec-list"></div>
+      </div>
+
+      <!-- Histórico de Comparação -->
+      <div class="card card-table">
+        <div class="card-table-header">
+          <div>
+            <h3 class="card-title">Histórico de Comparação (Sessão)</h3>
+            <p class="card-desc">Salve campanhas reais para comparar lado a lado, rever ou editar.</p>
+          </div>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="limparHistorico()">
+            Limpar Histórico
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Campanha</th>
+                <th class="num">Impressões</th>
+                <th class="num">Cliques</th>
+                <th class="num">Conversões</th>
+                <th class="num">Custo</th>
+                <th class="num">Receita</th>
+                <th class="num">CTR</th>
+                <th class="num">CVR</th>
+                <th class="num">CPC</th>
+                <th class="num">CPA</th>
+                <th class="num">ROAS</th>
+                <th class="num">ROI</th>
+                <th class="center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-historico">
+              <tr>
+                <td colspan="13" class="table-empty">
+                  Nenhuma campanha salva ainda. Preencha os valores acima e clique em <strong>Salvar na Comparação</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 2: SIMULAÇÃO & CRM (BASE 500 USUÁRIOS DETERMINÍSTICA)           -->
+    <!-- =================================================================== -->
+    <section id="painel-simulacao" class="tab-panel hidden">
+
+      <div id="ponte-crm-nota" class="banner banner-edit hidden">
+        <span id="ponte-crm-texto"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="fecharPonteCRM()">Fechar nota</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Parâmetros da Simulação</h2>
+            <p class="card-desc">
+              Base sintética determinística com 4 variáveis (<span class="code-pill">visitas</span>, <span class="code-pill">minutos</span>, <span class="code-pill">itens</span>, <span class="code-pill">compra</span>).
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="restaurarPadraoSimulacao()">
+              Restaurar Padrão
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="gerarEAtualizarSimulacao()">
+              Gerar / Atualizar Análise
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="sim-n">Número de usuários</label>
+              <span id="lbl-sim-n" class="range-value">500</span>
+            </div>
+            <input id="sim-n" type="range" min="10" max="2000" step="10" value="500" oninput="sincronizarLabel('sim-n', 'lbl-sim-n')" />
+          </div>
+
+          <div class="field">
+            <label for="sim-seed">Semente aleatória (seed)</label>
+            <input id="sim-seed" type="number" min="0" step="1" value="42" class="field-input mono" />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="sim-prob">Probabilidade de compra</label>
+              <span id="lbl-sim-prob" class="range-value">0.65</span>
+            </div>
+            <input id="sim-prob" type="range" min="0.01" max="1.0" step="0.01" value="0.65" oninput="sincronizarLabel('sim-prob', 'lbl-sim-prob', 2)" />
+          </div>
+
+          <div class="field">
+            <label for="sim-peso-visita">Peso por visita (R$)</label>
+            <input id="sim-peso-visita" type="number" min="0" step="0.5" value="12.0" class="field-input mono" />
+          </div>
+
+          <div class="field">
+            <label for="sim-peso-item">Peso por item no carrinho (R$)</label>
+            <input id="sim-peso-item" type="number" min="0" step="1" value="45.0" class="field-input mono" />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="sim-percentil">Percentil Alto Valor</label>
+              <span id="lbl-sim-percentil" class="range-value">P80 (top 20%)</span>
+            </div>
+            <input id="sim-percentil" type="range" min="50" max="99" step="1" value="80" oninput="sincronizarLabelPercentil()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs da Simulação -->
+      <div class="grid-5">
+        <div class="kpi-card">
+          <p class="kpi-label">Taxa de Conversão</p>
+          <p id="kpi-conv" class="kpi-value">--</p>
+          <p id="kpi-conv-sub" class="kpi-sub">-- compradores</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">Ticket Médio</p>
+          <p id="kpi-ticket" class="kpi-value">--</p>
+          <p class="kpi-sub">Apenas compradores</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">Receita Total</p>
+          <p id="kpi-receita" class="kpi-value">--</p>
+          <p class="kpi-sub">Base simulada</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">Share Alto Valor</p>
+          <p id="kpi-share" class="kpi-value accent">--</p>
+          <p id="kpi-corte" class="kpi-sub">Corte: --</p>
+        </div>
+
+        <div class="kpi-card">
+          <p class="kpi-label">Principal Alavanca</p>
+          <p id="kpi-driver" class="kpi-value success text-mode">--</p>
+          <p id="kpi-driver-sub" class="kpi-sub">Correlação c/ compra</p>
+        </div>
+      </div>
+
+      <!-- Heatmaps de Correlação (SVG responsivo) -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Correlação — Todos os usuários</h3>
+            <span class="badge badge-muted">Pearson</span>
+          </div>
+          <div id="heatmap-todos" class="heatmap-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Correlação — Apenas compradores</h3>
+            <span class="badge badge-accent">Sem zeros</span>
+          </div>
+          <div id="heatmap-compradores" class="heatmap-wrap"></div>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span>-1.00 (Negativa)</span>
+        <div class="legend-gradient"></div>
+        <span>+1.00 (Positiva)</span>
+      </div>
+
+      <!-- Tabela de Segmentação -->
+      <div class="card card-table">
+        <div class="card-table-header">
+          <div>
+            <h3 class="card-title">Segmentação de Usuários (Médias por Coluna)</h3>
+            <p class="card-desc">Comparação entre a base geral, clientes de alto valor e engajados sem compra.</p>
+          </div>
+          <div id="badges-segmentos" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th class="num">Geral</th>
+                <th id="th-alto-valor" class="num" style="color: var(--accent);">Alto Valor</th>
+                <th class="num" style="color: var(--warning);">Engajados s/ Compra</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-segmentacao"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Plano de Ação Dinâmico -->
+      <div class="card card-table">
+        <div class="card-table-header">
+          <div>
+            <h3 class="card-title">Plano de Ação por Área</h3>
+            <p class="card-desc">Recomendações executivas geradas dinamicamente com base na simulação atual.</p>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th>Segmento / Evidência</th>
+                <th>Ação recomendada</th>
+                <th>Como medir sucesso</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-plano"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>Laboratório E-commerce, CRM &amp; Marketing — Execução 100% local e offline no navegador.</span>
+      <span>Alinhado ao CLI <span class="code-pill">analise_ecommerce_crm_v3.py</span></span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. UTILITÁRIOS DE TEMA, ABAS E FORMATAÇÃO
+    // =========================================================================
+    function alternarTema() {
+      const html = document.documentElement;
+      const atual = html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const proximo = atual === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', proximo);
+
+      document.getElementById('theme-icon').textContent = proximo === 'dark' ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = proximo === 'dark' ? 'Claro' : 'Escuro';
+
+      if (ultimasMatrizes) {
+        renderizarHeatmapSVG('heatmap-todos', ultimasMatrizes.todos, ultimasMatrizes.nomes);
+        renderizarHeatmapSVG('heatmap-compradores', ultimasMatrizes.comp, ultimasMatrizes.nomes);
+      }
+    }
+
+    function mudarAba(aba) {
+      const isCalc = aba === 'calculadora';
+      document.getElementById('painel-calculadora').classList.toggle('hidden', !isCalc);
+      document.getElementById('painel-simulacao').classList.toggle('hidden', isCalc);
+      document.getElementById('tab-calculadora').classList.toggle('active', isCalc);
+      document.getElementById('tab-simulacao').classList.toggle('active', !isCalc);
+    }
+
+    function formatarBRL(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function sincronizarLabel(idInput, idLabel, casas = 0) {
+      const val = parseFloat(document.getElementById(idInput).value);
+      document.getElementById(idLabel).textContent = casas > 0 ? val.toFixed(casas) : String(Math.round(val));
+    }
+
+    function sincronizarLabelPercentil() {
+      const p = parseInt(document.getElementById('sim-percentil').value, 10);
+      document.getElementById('lbl-sim-percentil').textContent = `P${p} (top ${100 - p}%)`;
+    }
+
+    function escaparHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 2. CALCULADORA DE CAMPANHA REAL (LIVRE, VALIDAÇÃO, HISTÓRICO E EDIÇÃO)
+    // =========================================================================
+    let ultimoCalculo = null;
+    let idEmEdicao = null;
+    let timerStatus = null;
+    const historicoCampanhas = [];
+
+    function mostrarStatus(texto = 'Calculado ✓') {
+      const badge = document.getElementById('badge-status');
+      badge.textContent = texto;
+      badge.classList.remove('hidden');
+      if (timerStatus) clearTimeout(timerStatus);
+      timerStatus = setTimeout(() => badge.classList.add('hidden'), 2400);
+    }
+
+    function parseNumeroFlexivel(id, label) {
+      const rawOriginal = document.getElementById(id).value.trim();
+      const raw = rawOriginal.replace(',', '.');
+      if (raw === '') return { valor: 0, invalido: false, negativo: false, label, raw: '' };
+      const val = Number(raw);
+      if (!Number.isFinite(val)) return { valor: 0, invalido: true, negativo: false, label, raw: rawOriginal };
+      if (val < 0) return { valor: 0, invalido: false, negativo: true, label, raw: rawOriginal };
+      return { valor: val, invalido: false, negativo: false, label, raw: rawOriginal };
+    }
+
+    function aoSubmeterCampanha(event) {
+      if (event) event.preventDefault();
+      calcularCampanha();
+      mostrarStatus('Calculado ✓');
+    }
+
+    function calcularCampanha() {
+      const pImp = parseNumeroFlexivel('calc-impressoes', 'Impressões');
+      const pCli = parseNumeroFlexivel('calc-cliques', 'Cliques');
+      const pConv = parseNumeroFlexivel('calc-conversoes', 'Conversões');
+      const pCus = parseNumeroFlexivel('calc-custo', 'Investimento / Custo');
+      const pRec = parseNumeroFlexivel('calc-receita', 'Receita gerada');
+
+      const impressoes = pImp.valor;
+      const cliques = pCli.valor;
+      const conversoes = pConv.valor;
+      const custo = pCus.valor;
+      const receita = pRec.valor;
+
+      const nomeRaw = document.getElementById('calc-nome').value.trim();
+      const nome = nomeRaw || `Campanha #${historicoCampanhas.length + 1}`;
+
+      const div = (n, d) => (d !== 0 ? n / d : 0);
+
+      const ctr = div(cliques, impressoes) * 100;
+      const cvr = div(conversoes, cliques) * 100;
+      const cpc = div(custo, cliques);
+      const cpm = div(custo, impressoes) * 1000;
+      const cpa = div(custo, conversoes);
+      const ticket = div(receita, conversoes);
+
+      document.getElementById('out-ctr').textContent = `${ctr.toFixed(2)}%`;
+      document.getElementById('out-cvr').textContent = `${cvr.toFixed(2)}%`;
+      document.getElementById('out-cpc').textContent = formatarBRL(cpc);
+      document.getElementById('out-cpm').textContent = formatarBRL(cpm);
+      document.getElementById('out-cpa').textContent = formatarBRL(cpa);
+      document.getElementById('out-ticket').textContent = formatarBRL(ticket);
+
+      const elRoas = document.getElementById('out-roas');
+      const elRoi = document.getElementById('out-roi');
+      const elDiag = document.getElementById('texto-diagnostico');
+
+      let roasTxt = 'N/A (custo 0)';
+      let roiTxt = 'N/A (custo 0)';
+      let roasNum = null;
+      let roiNum = null;
+
+      if (custo > 0) {
+        roasNum = div(receita, custo);
+        roiNum = div(receita - custo, custo) * 100;
+        roasTxt = `${roasNum.toFixed(2)}x`;
+        roiTxt = `${roiNum.toFixed(2)}%`;
+
+        elRoas.textContent = roasTxt;
+        elRoi.textContent = roiTxt;
+        elRoas.className = `kpi-value ${roasNum >= 1 ? 'accent' : 'danger'}`;
+        elRoi.className = `kpi-value ${roiNum >= 0 ? 'success' : 'danger'}`;
+
+        if (roiNum > 0) {
+          elDiag.textContent = `Campanha rentável: retorno de ${roasTxt} sobre mídia (ROI líquido de ${roiTxt}). O CPA está em ${formatarBRL(cpa)} para um ticket médio de ${formatarBRL(ticket)}.`;
+        } else {
+          elDiag.textContent = `Atenção: campanha abaixo do ponto de equilíbrio (ROAS ${roasTxt} | ROI ${roiTxt}). O CPA (${formatarBRL(cpa)}) está pressionando a receita gerada — vale revisar segmentação, criativos ou conversão da página.`;
+        }
+      } else {
+        elRoas.textContent = roasTxt;
+        elRoi.textContent = roiTxt;
+        elRoas.className = 'kpi-value muted';
+        elRoi.className = 'kpi-value muted';
+        elDiag.textContent = 'Sem investimento registrado (custo = R$ 0,00). ROAS e ROI exibem "N/A (custo 0)" para não mascarar divisão por zero — cenário típico de tráfego orgânico, e-mail próprio ou cupom sem mídia paga.';
+      }
+
+      const maxEtapa = Math.max(impressoes, cliques, conversoes, 1);
+      document.getElementById('funil-imp-txt').textContent = impressoes.toLocaleString('pt-BR');
+      document.getElementById('funil-cli-txt').textContent = cliques.toLocaleString('pt-BR');
+      document.getElementById('funil-conv-txt').textContent = conversoes.toLocaleString('pt-BR');
+      document.getElementById('funil-ctr-badge').textContent = `(${ctr.toFixed(2)}% CTR)`;
+      document.getElementById('funil-cvr-badge').textContent = `(${cvr.toFixed(2)}% CVR)`;
+
+      document.getElementById('funil-imp-bar').style.width = `${impressoes > 0 ? Math.max(2, (impressoes / maxEtapa) * 100) : 0}%`;
+      document.getElementById('funil-cli-bar').style.width = `${cliques > 0 ? Math.max(2, (cliques / maxEtapa) * 100) : 0}%`;
+      document.getElementById('funil-conv-bar').style.width = `${conversoes > 0 ? Math.max(2, (conversoes / maxEtapa) * 100) : 0}%`;
+
+      const alertas = [];
+      for (const item of [pImp, pCli, pConv, pCus, pRec]) {
+        if (item.negativo) alertas.push(`${item.label}: valor negativo não é permitido (considerado 0).`);
+        if (item.invalido) alertas.push(`${item.label}: valor inválido (use apenas dígitos, vírgula ou ponto).`);
+      }
+      if (cliques > impressoes && impressoes > 0) alertas.push('Cliques maiores que Impressões (CTR > 100%).');
+      if (conversoes > cliques && cliques > 0) alertas.push('Conversões maiores que Cliques (CVR > 100%).');
+      if (impressoes === 0 && cliques > 0) alertas.push('Há cliques registrados com Impressões = 0.');
+      if (cliques === 0 && conversoes > 0) alertas.push('Há conversões registradas com Cliques = 0.');
+
+      const boxAlertas = document.getElementById('box-alertas');
+      const listaAlertas = document.getElementById('lista-alertas');
+      if (alertas.length > 0) {
+        boxAlertas.classList.remove('hidden');
+        listaAlertas.innerHTML = alertas.map(a => `<li>${escaparHTML(a)}</li>`).join('');
+      } else {
+        boxAlertas.classList.add('hidden');
+        listaAlertas.innerHTML = '';
+      }
+
+      const metricas = {
+        impressoes, cliques, conversoes, custo, receita,
+        ctr, cvr, cpc, cpm, cpa, ticket, roasNum, roiNum, alertas,
+      };
+      renderizarRecomendacoesCampanha(metricas);
+
+      ultimoCalculo = {
+        nome,
+        impressoes, cliques, conversoes, custo, receita,
+        impressoesRaw: pImp.raw,
+        cliquesRaw: pCli.raw,
+        conversoesRaw: pConv.raw,
+        custoRaw: pCus.raw,
+        receitaRaw: pRec.raw,
+        ctr, cvr, cpc, cpm, cpa, ticket, roasTxt, roiTxt,
+      };
+    }
+
+    function renderizarRecomendacoesCampanha(m) {
+      const container = document.getElementById('lista-recomendacoes-campanha');
+      const recs = [];
+
+      let midiaSev = 'saudavel';
+      let midiaBadge = 'Saudável';
+      let midiaTexto = `CTR em ${m.ctr.toFixed(2)}% e CPC em ${formatarBRL(m.cpc)} (CPM ${formatarBRL(m.cpm)}). A atração de cliques está saudável; mantenha testes incrementais de criativo e copy.`;
+      let midiaMetrica = 'Acompanhar CTR, CPC e frequência de entrega.';
+
+      if (m.impressoes === 0 && m.cliques > 0) {
+        midiaSev = 'atencao';
+        midiaBadge = 'Atenção';
+        midiaTexto = 'Há cliques registrados sem impressões. Verifique a origem do rastreamento ou filtros de exportação da plataforma.';
+        midiaMetrica = 'Auditar log de impressões vs. cliques.';
+      } else if (m.impressoes === 0) {
+        midiaSev = 'info';
+        midiaBadge = 'Info';
+        midiaTexto = 'Sem impressões registradas. Preencha o volume entregue para avaliar atração de criativo e eficiência de mídia.';
+        midiaMetrica = 'Definir baseline de impressões e CPM.';
+      } else if (m.cliques === 0) {
+        midiaSev = 'critico';
+        midiaBadge = 'Crítico';
+        midiaTexto = 'Campanha sem cliques apesar de impressões entregues. Revise segmentação, posicionamento, promessa do anúncio e exclusões de público.';
+        midiaMetrica = 'Meta: sair de 0 cliques e validar CTR > 1,00%.';
+      } else if (m.ctr < 1.0) {
+        midiaSev = 'atencao';
+        midiaBadge = 'Atenção';
+        midiaTexto = `CTR abaixo de 1,00% (${m.ctr.toFixed(2)}%) com CPC de ${formatarBRL(m.cpc)}. Teste novos ângulos visuais, ganchos nos primeiros segundos e refinamento de audiência.`;
+        midiaMetrica = 'Meta: elevar CTR e reduzir CPC/CPM sem perder intenção.';
+      }
+      recs.push({ area: 'Mídia / Criativo', sev: midiaSev, badge: midiaBadge, texto: midiaTexto, metrica: midiaMetrica });
+
+      let convSev = 'saudavel';
+      let convBadge = 'Saudável';
+      let convTexto = `CVR em ${m.cvr.toFixed(2)}% com ticket médio de ${formatarBRL(m.ticket)}. O funil pós-clique está convertendo de forma consistente.`;
+      let convMetrica = 'Monitorar CVR por dispositivo e taxa de abandono.';
+
+      if (m.cliques === 0 && m.conversoes > 0) {
+        convSev = 'atencao';
+        convBadge = 'Atenção';
+        convTexto = 'Há conversões sem cliques contabilizados. Revise atribuição, UTM, vendas diretas ou importação de pedidos.';
+        convMetrica = 'Conciliar janela de atribuição e eventos.';
+      } else if (m.cliques > 0 && m.conversoes === 0) {
+        convSev = 'critico';
+        convBadge = 'Crítico';
+        convTexto = `Tráfego sem compras (${m.cliques.toLocaleString('pt-BR')} cliques e 0 conversões). Audite carregamento da landing page, estoque, promessa alinhada ao anúncio e checkout.`;
+        convMetrica = 'Meta: destravar primeira conversão e validar eventos.';
+      } else if (m.ctr >= 2.0 && m.cvr < 1.5) {
+        convSev = 'atencao';
+        convBadge = 'Atenção';
+        convTexto = `Bom interesse no anúncio (CTR ${m.ctr.toFixed(2)}%), mas conversão baixa (CVR ${m.cvr.toFixed(2)}%). Priorize teste A/B na página de destino, clareza de oferta e frete/prazo cedo.`;
+        convMetrica = 'Meta: aproximar mensagem do anúncio à oferta da LP.';
+      } else if (m.cvr < 1.0) {
+        convSev = 'atencao';
+        convBadge = 'Atenção';
+        convTexto = `CVR em ${m.cvr.toFixed(2)}%. Revise fricção no carrinho, meios de pagamento e prova social antes de escalar verba.`;
+        convMetrica = 'Meta: taxa de checkout concluído e CVR.';
+      }
+      recs.push({ area: 'Conversão / LP', sev: convSev, badge: convBadge, texto: convTexto, metrica: convMetrica });
+
+      let finSev = 'saudavel';
+      let finBadge = 'Saudável';
+      let finTexto = m.roasNum !== null
+        ? `ROAS de ${m.roasNum.toFixed(2)}x e ROI de ${m.roiNum.toFixed(2)}% (CPA ${formatarBRL(m.cpa)} vs. ticket ${formatarBRL(m.ticket)}). Margem favorável para escala controlada.`
+        : 'Sem investimento registrado.';
+      let finMetrica = 'Acompanhar ROAS incremental e margem de contribuição.';
+
+      if (m.custo === 0 && m.receita > 0) {
+        finSev = 'info';
+        finBadge = 'Info';
+        finTexto = `Receita de ${formatarBRL(m.receita)} sem custo de mídia registrado (ROAS/ROI N/A). Trate como canal orgânico, CRM próprio ou cupom e avalie incrementalidade.`;
+        finMetrica = 'Comparar recorrência e canibalização de canais.';
+      } else if (m.custo === 0 && m.receita === 0) {
+        finSev = 'info';
+        finBadge = 'Info';
+        finTexto = 'Sem custo e sem receita informados. Preencha investimento e receita para avaliar retorno financeiro.';
+        finMetrica = 'Definir orçamento e meta de ROAS.';
+      } else if (m.roasNum < 1.0 || m.roiNum < 0) {
+        finSev = 'critico';
+        finBadge = 'Crítico';
+        finTexto = `Campanha abaixo do ponto de equilíbrio (ROAS ${m.roasNum.toFixed(2)}x | ROI ${m.roiNum.toFixed(2)}%). CPA de ${formatarBRL(m.cpa)} frente ao ticket ${formatarBRL(m.ticket)}: reduza ou pause verba e revise margem/lances.`;
+        finMetrica = 'Meta: ROAS >= 1,00x (idealmente acima do break-even de margem).';
+      } else if (m.conversoes > 0 && m.cpa > m.ticket * 0.5) {
+        finSev = 'atencao';
+        finBadge = 'Atenção';
+        finTexto = `CPA (${formatarBRL(m.cpa)}) consome mais de 50% do ticket médio (${formatarBRL(m.ticket)}). Trabalhe upsell, bundles ou redução de CPC para proteger lucro líquido.`;
+        finMetrica = 'Meta: reduzir relação CPA / Ticket Médio.';
+      }
+      recs.push({ area: 'Financeiro / Margem', sev: finSev, badge: finBadge, texto: finTexto, metrica: finMetrica });
+
+      if (m.alertas && m.alertas.length > 0) {
+        recs.push({
+          area: 'Integridade de Dados',
+          sev: 'atencao',
+          badge: 'Atenção',
+          texto: `Foram detectadas inconsistências no funil (${m.alertas.join(' ')}). Corrija a coleta antes de tomar decisões de orçamento.`,
+          metrica: 'Validar pixels, deduplicação e filtros de data.',
+        });
+      }
+
+      const badgeClass = sev => (
+        sev === 'critico' ? 'badge-danger' :
+        sev === 'atencao' ? 'badge-warning' :
+        sev === 'saudavel' ? 'badge-success' : 'badge-accent'
+      );
+
+      container.innerHTML = recs.map(r => `
+        <div class="rec-item sev-${r.sev}">
+          <div class="rec-head">
+            <span class="rec-area">${escaparHTML(r.area)}</span>
+            <span class="badge ${badgeClass(r.sev)}">${escaparHTML(r.badge)}</span>
+          </div>
+          <p class="rec-body">${escaparHTML(r.texto)}</p>
+          <p class="rec-metric"><strong>Como medir:</strong> ${escaparHTML(r.metrica)}</p>
+        </div>
+      `).join('');
+    }
+
+    function abrirSimulacaoComPonte() {
+      if (!ultimoCalculo) calcularCampanha();
+      const cvrTxt = ultimoCalculo ? `${ultimoCalculo.cvr.toFixed(2)}%` : '0.00%';
+      const ticketTxt = ultimoCalculo ? formatarBRL(ultimoCalculo.ticket) : formatarBRL(0);
+      const nomeCamp = ultimoCalculo ? ultimoCalculo.nome : 'Campanha atual';
+
+      document.getElementById('ponte-crm-texto').textContent =
+        `Ponte conceitual a partir de "${nomeCamp}" (CVR agregada ${cvrTxt}, Ticket ${ticketTxt}): a aba Simulação & CRM usa uma base sintética de usuários (não recalcula Pearson sobre dados agregados).`;
+      document.getElementById('ponte-crm-nota').classList.remove('hidden');
+
+      mudarAba('simulacao');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fecharPonteCRM() {
+      document.getElementById('ponte-crm-nota').classList.add('hidden');
+    }
+
+    function limparCamposCampanha() {
+      document.getElementById('calc-nome').value = '';
+      document.getElementById('calc-impressoes').value = '';
+      document.getElementById('calc-cliques').value = '';
+      document.getElementById('calc-conversoes').value = '';
+      document.getElementById('calc-custo').value = '';
+      document.getElementById('calc-receita').value = '';
+      if (idEmEdicao !== null) cancelarEdicao();
+      calcularCampanha();
+      document.getElementById('calc-nome').focus();
+    }
+
+    function atualizarModoEdicaoUI() {
+      const banner = document.getElementById('banner-edicao');
+      const bannerNome = document.getElementById('banner-edicao-nome');
+      const btnSalvar = document.getElementById('btn-salvar');
+      const btnSalvarNova = document.getElementById('btn-salvar-nova');
+      const btnCancelar = document.getElementById('btn-cancelar-edicao');
+
+      if (idEmEdicao !== null) {
+        const item = historicoCampanhas.find(c => c.id === idEmEdicao);
+        if (item) {
+          banner.classList.remove('hidden');
+          bannerNome.textContent = item.nome;
+          btnSalvar.textContent = 'Atualizar na Comparação';
+          btnSalvarNova.classList.remove('hidden');
+          btnCancelar.classList.remove('hidden');
+          return;
+        }
+        idEmEdicao = null;
+      }
+
+      banner.classList.add('hidden');
+      btnSalvar.textContent = 'Salvar na Comparação';
+      btnSalvarNova.classList.add('hidden');
+      btnCancelar.classList.add('hidden');
+    }
+
+    function salvarNaComparacao() {
+      calcularCampanha();
+      if (!ultimoCalculo) return;
+
+      if (idEmEdicao !== null) {
+        const idx = historicoCampanhas.findIndex(c => c.id === idEmEdicao);
+        if (idx !== -1) {
+          historicoCampanhas[idx] = { ...ultimoCalculo, id: idEmEdicao };
+          idEmEdicao = null;
+          atualizarModoEdicaoUI();
+          renderizarHistorico();
+          mostrarStatus('Campanha atualizada ✓');
+          return;
+        }
+        idEmEdicao = null;
+      }
+
+      historicoCampanhas.push({ ...ultimoCalculo, id: Date.now() + Math.random() });
+      atualizarModoEdicaoUI();
+      renderizarHistorico();
+      mostrarStatus('Salva na comparação ✓');
+    }
+
+    function salvarComoNova() {
+      calcularCampanha();
+      if (!ultimoCalculo) return;
+      idEmEdicao = null;
+      historicoCampanhas.push({ ...ultimoCalculo, id: Date.now() + Math.random() });
+      atualizarModoEdicaoUI();
+      renderizarHistorico();
+      mostrarStatus('Salva como nova ✓');
+    }
+
+    function editarCampanha(id) {
+      const item = historicoCampanhas.find(c => c.id === id);
+      if (!item) return;
+
+      document.getElementById('calc-nome').value = item.nome;
+      document.getElementById('calc-impressoes').value = item.impressoesRaw !== '' ? item.impressoesRaw : String(item.impressoes);
+      document.getElementById('calc-cliques').value = item.cliquesRaw !== '' ? item.cliquesRaw : String(item.cliques);
+      document.getElementById('calc-conversoes').value = item.conversoesRaw !== '' ? item.conversoesRaw : String(item.conversoes);
+      document.getElementById('calc-custo').value = item.custoRaw !== '' ? item.custoRaw : String(item.custo);
+      document.getElementById('calc-receita').value = item.receitaRaw !== '' ? item.receitaRaw : String(item.receita);
+
+      idEmEdicao = id;
+      calcularCampanha();
+      atualizarModoEdicaoUI();
+      renderizarHistorico();
+      mostrarStatus('Carregada para edição');
+
+      document.getElementById('form-campanha').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelarEdicao() {
+      idEmEdicao = null;
+      atualizarModoEdicaoUI();
+      renderizarHistorico();
+    }
+
+    function removerDoHistorico(id) {
+      const idx = historicoCampanhas.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        historicoCampanhas.splice(idx, 1);
+        if (idEmEdicao === id) {
+          idEmEdicao = null;
+          atualizarModoEdicaoUI();
+        }
+        renderizarHistorico();
+      }
+    }
+
+    function limparHistorico() {
+      historicoCampanhas.length = 0;
+      idEmEdicao = null;
+      atualizarModoEdicaoUI();
+      renderizarHistorico();
+    }
+
+    function renderizarHistorico() {
+      const tbody = document.getElementById('tbody-historico');
+      if (historicoCampanhas.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="13" class="table-empty">
+              Nenhuma campanha salva ainda. Preencha os valores acima e clique em <strong>Salvar na Comparação</strong>.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = historicoCampanhas.map(c => {
+        const emEdicao = c.id === idEmEdicao;
+        return `
+          <tr class="${emEdicao ? 'row-editing' : ''}">
+            <td style="font-weight: 600; color: var(--text-primary); white-space: nowrap;">
+              ${escaparHTML(c.nome)}
+              ${emEdicao ? '<span class="badge badge-accent" style="margin-left: 8px;">Em edição</span>' : ''}
+            </td>
+            <td class="num">${c.impressoes.toLocaleString('pt-BR')}</td>
+            <td class="num">${c.cliques.toLocaleString('pt-BR')}</td>
+            <td class="num">${c.conversoes.toLocaleString('pt-BR')}</td>
+            <td class="num">${formatarBRL(c.custo)}</td>
+            <td class="num">${formatarBRL(c.receita)}</td>
+            <td class="num">${c.ctr.toFixed(2)}%</td>
+            <td class="num">${c.cvr.toFixed(2)}%</td>
+            <td class="num">${formatarBRL(c.cpc)}</td>
+            <td class="num">${formatarBRL(c.cpa)}</td>
+            <td class="num" style="color: var(--accent); font-weight: 700;">${escaparHTML(c.roasTxt)}</td>
+            <td class="num" style="color: var(--success); font-weight: 700;">${escaparHTML(c.roiTxt)}</td>
+            <td class="center">
+              <div class="row-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="editarCampanha(${c.id})">Rever / Editar</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removerDoHistorico(${c.id})">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 3. SIMULAÇÃO & CRM (PRNG DETERMINÍSTICO + HEATMAPS SVG COOLWARM)
+    // =========================================================================
+    let ultimasMatrizes = null;
+
+    function criarPRNG(semente) {
+      let a = (semente >>> 0) || 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randNormal(rng, mu = 0, sigma = 1) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      return mu + sigma * Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function randPoisson(rng, lam) {
+      const L = Math.exp(-lam);
+      let k = 0, p = 1.0;
+      do { k++; p *= rng(); } while (p > L);
+      return k - 1;
+    }
+
+    function randGamma(rng, shape, scale) {
+      const d = shape - 1 / 3;
+      const c = 1 / Math.sqrt(9 * d);
+      while (true) {
+        let x, v;
+        do { x = randNormal(rng, 0, 1); v = 1 + c * x; } while (v <= 0);
+        v = v * v * v;
+        const u = rng();
+        if (u < 1 - 0.0331 * x * x * x * x) return d * v * scale;
+        if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v * scale;
+      }
+    }
+
+    function media(arr) {
+      return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    }
+
+    function mediana(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 !== 0 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+
+    function percentil(arr, p) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const idx = (p / 100) * (s.length - 1);
+      const low = Math.floor(idx), high = Math.ceil(idx);
+      return low === high ? s[low] : s[low] + (s[high] - s[low]) * (idx - low);
+    }
+
+    function pearson(x, y) {
+      const n = x.length;
+      if (n < 2) return 0;
+      const mx = media(x), my = media(y);
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = x[i] - mx, dy = y[i] - my;
+        num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+      }
+      const den = Math.sqrt(dx2 * dy2);
+      return den === 0 ? 0 : num / den;
+    }
+
+    function matrizCorrelacao(cols) {
+      return cols.map((c1, i) => cols.map((c2, j) => (i === j ? 1.0 : pearson(c1, c2))));
+    }
+
+    function corCoolwarm(val) {
+      const v = Math.max(-1, Math.min(1, val));
+      let r, g, b;
+      if (v >= 0) {
+        r = Math.round(247 + (180 - 247) * v);
+        g = Math.round(247 + (4 - 247) * v);
+        b = Math.round(247 + (38 - 247) * v);
+      } else {
+        const t = -v;
+        r = Math.round(247 + (59 - 247) * t);
+        g = Math.round(247 + (76 - 247) * t);
+        b = Math.round(247 + (192 - 247) * t);
+      }
+      return { bg: `rgb(${r},${g},${b})`, fg: Math.abs(v) > 0.52 ? '#ffffff' : '#0f172a' };
+    }
+
+    function renderizarHeatmapSVG(containerId, matriz, nomes) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const labelColor = isDark ? '#cbd5e1' : '#475569';
+      const padLeft = 78;
+      const padTop = 34;
+      const cell = 74;
+      const gap = 6;
+      const width = padLeft + nomes.length * (cell + gap);
+      const height = padTop + nomes.length * (cell + gap);
+
+      let svg = `<svg class="heatmap-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Matriz de correlação de Pearson">`;
+
+      nomes.forEach((nome, j) => {
+        const cx = padLeft + j * (cell + gap) + cell / 2;
+        svg += `<text x="${cx}" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="${labelColor}" font-family="sans-serif">${nome.toUpperCase()}</text>`;
+      });
+
+      nomes.forEach((nome, i) => {
+        const cy = padTop + i * (cell + gap) + cell / 2 + 4;
+        svg += `<text x="${padLeft - 10}" y="${cy}" text-anchor="end" font-size="11" font-weight="700" fill="${labelColor}" font-family="sans-serif">${nome.toUpperCase()}</text>`;
+
+        nomes.forEach((nomeCol, j) => {
+          const val = matriz[i][j];
+          const { bg, fg } = corCoolwarm(val);
+          const x = padLeft + j * (cell + gap);
+          const y = padTop + i * (cell + gap);
+          svg += `<g>
+            <title>${nome} × ${nomeCol}: ${val.toFixed(3)}</title>
+            <rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="10" fill="${bg}" />
+            <text x="${x + cell / 2}" y="${y + cell / 2 + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="${fg}" font-family="monospace">${val.toFixed(2)}</text>
+          </g>`;
+        });
+      });
+
+      svg += `</svg>`;
+      document.getElementById(containerId).innerHTML = svg;
+    }
+
+    function restaurarPadraoSimulacao() {
+      document.getElementById('sim-n').value = 500;
+      document.getElementById('sim-seed').value = 42;
+      document.getElementById('sim-prob').value = 0.65;
+      document.getElementById('sim-peso-visita').value = 12.0;
+      document.getElementById('sim-peso-item').value = 45.0;
+      document.getElementById('sim-percentil').value = 80;
+      sincronizarLabel('sim-n', 'lbl-sim-n');
+      sincronizarLabel('sim-prob', 'lbl-sim-prob', 2);
+      sincronizarLabelPercentil();
+      gerarEAtualizarSimulacao();
+    }
+
+    function gerarEAtualizarSimulacao() {
+      const n = Math.min(2000, Math.max(10, parseInt(document.getElementById('sim-n').value, 10) || 500));
+      const seed = parseInt(document.getElementById('sim-seed').value, 10) || 0;
+      const probCompra = Math.min(1.0, Math.max(0.01, parseFloat(document.getElementById('sim-prob').value) || 0.65));
+      const pesoVisita = Math.max(0, parseFloat(document.getElementById('sim-peso-visita').value) || 0);
+      const pesoItem = Math.max(0, parseFloat(document.getElementById('sim-peso-item').value) || 0);
+      const pAlto = Math.min(99, Math.max(50, parseInt(document.getElementById('sim-percentil').value, 10) || 80));
+
+      const rng = criarPRNG(seed);
+      const nomes = ['visitas', 'minutos', 'itens', 'compra'];
+      const visitas = [], minutos = [], itens = [], compra = [];
+
+      for (let i = 0; i < n; i++) {
+        const v = 1 + Math.floor(rng() * 24);
+        const m = Math.round(randGamma(rng, 2.5, 4.0) * 10) / 10;
+        const it = randPoisson(rng, 2.2);
+        const pot = v * pesoVisita + it * pesoItem + randNormal(rng, 0, 30);
+        const comprou = it > 0 && rng() < probCompra;
+        const val = comprou ? Math.round(Math.max(20.0, pot) * 100) / 100 : 0.0;
+        visitas.push(v); minutos.push(m); itens.push(it); compra.push(val);
+      }
+
+      const idxComp = [];
+      for (let i = 0; i < n; i++) if (compra[i] > 0) idxComp.push(i);
+
+      const comprasValidas = idxComp.map(i => compra[i]);
+      const taxaConv = (idxComp.length / n) * 100;
+      const ticketMedio = media(comprasValidas);
+      const receitaTotal = comprasValidas.reduce((a, b) => a + b, 0);
+
+      const corteAlto = percentil(comprasValidas, pAlto);
+      const medVisitas = mediana(visitas);
+      const medMinutos = mediana(minutos);
+
+      const idxAlto = [], idxEng = [];
+      for (let i = 0; i < n; i++) {
+        if (compra[i] >= corteAlto && compra[i] > 0) idxAlto.push(i);
+        if (compra[i] === 0 && (visitas[i] >= medVisitas || minutos[i] >= medMinutos) && itens[i] > 0) idxEng.push(i);
+      }
+
+      const receitaAlto = idxAlto.reduce((acc, i) => acc + compra[i], 0);
+      const shareAlto = receitaTotal > 0 ? (receitaAlto / receitaTotal) * 100 : 0;
+
+      const corrTodos = matrizCorrelacao([visitas, minutos, itens, compra]);
+      const corrComp = matrizCorrelacao([
+        idxComp.map(i => visitas[i]),
+        idxComp.map(i => minutos[i]),
+        idxComp.map(i => itens[i]),
+        idxComp.map(i => compra[i]),
+      ]);
+      ultimasMatrizes = { todos: corrTodos, comp: corrComp, nomes };
+
+      const rMin = corrComp[1][3];
+      const rItens = corrComp[2][3];
+      const driver = Math.abs(rItens) >= Math.abs(rMin) ? 'itens no carrinho' : 'tempo de sessão';
+
+      document.getElementById('kpi-conv').textContent = `${taxaConv.toFixed(1)}%`;
+      document.getElementById('kpi-conv-sub').textContent = `${idxComp.length} compradores de ${n}`;
+      document.getElementById('kpi-ticket').textContent = formatarBRL(ticketMedio);
+      document.getElementById('kpi-receita').textContent = formatarBRL(receitaTotal);
+      document.getElementById('kpi-share').textContent = `${shareAlto.toFixed(1)}%`;
+      document.getElementById('kpi-corte').textContent = `Corte P${pAlto}: ${formatarBRL(corteAlto)}`;
+      document.getElementById('kpi-driver').textContent = driver;
+      document.getElementById('kpi-driver-sub').textContent = `r(itens)=${rItens.toFixed(2)} | r(min)=${rMin.toFixed(2)}`;
+
+      renderizarHeatmapSVG('heatmap-todos', corrTodos, nomes);
+      renderizarHeatmapSVG('heatmap-compradores', corrComp, nomes);
+
+      document.getElementById('th-alto-valor').textContent = `Alto Valor (top ${100 - pAlto}%)`;
+      document.getElementById('badges-segmentos').innerHTML = `
+        <span class="badge badge-accent">Alto Valor: ${idxAlto.length}</span>
+        <span class="badge badge-warning">Engajados s/ Compra: ${idxEng.length}</span>
+      `;
+
+      const colsObj = [
+        { label: 'Visitas', arr: visitas, money: false },
+        { label: 'Minutos na sessão', arr: minutos, money: false },
+        { label: 'Itens no carrinho', arr: itens, money: false },
+        { label: 'Valor da compra', arr: compra, money: true },
+      ];
+
+      document.getElementById('tbody-segmentacao').innerHTML = colsObj.map(col => {
+        const fmt = v => (col.money ? formatarBRL(v) : v.toFixed(2));
+        return `
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">${col.label}</td>
+            <td class="num">${fmt(media(col.arr))}</td>
+            <td class="num" style="color: var(--accent); font-weight: 700;">${fmt(media(idxAlto.map(i => col.arr[i])))}</td>
+            <td class="num" style="color: var(--warning); font-weight: 700;">${fmt(media(idxEng.map(i => col.arr[i])))}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const planos = [
+        {
+          area: 'Marketing',
+          badge: 'badge-accent',
+          evidencia: `Alto Valor (top ${100 - pAlto}% dos compradores)`,
+          acao: 'Programa de fidelidade, acesso antecipado e curadoria em vez de desconto genérico.',
+          metrica: 'Retenção (recompra) e margem bruta do segmento.',
+        },
+        {
+          area: 'Produto / CRM',
+          badge: 'badge-warning',
+          evidencia: `${idxEng.length} engajados sem compra (compra == 0, com itens/tempo)`,
+          acao: 'Recuperação de carrinho com gatilho claro (frete progressivo ou cupom temporário).',
+          metrica: 'Taxa de recuperação de carrinho e conversão do grupo.',
+        },
+        {
+          area: 'UX / Checkout',
+          badge: 'badge-success',
+          evidencia: `Principal driver numérico: ${driver}`,
+          acao: 'Teste A/B simplificando etapas do carrinho e exibindo frete/prazo antes do fechamento.',
+          metrica: 'Queda no abandono de checkout e alta no ticket médio.',
+        },
+      ];
+
+      document.getElementById('tbody-plano').innerHTML = planos.map(p => `
+        <tr>
+          <td><span class="badge ${p.badge}">${p.area}</span></td>
+          <td style="font-weight: 600; color: var(--text-primary);">${p.evidencia}</td>
+          <td>${p.acao}</td>
+          <td>${p.metrica}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      calcularCampanha();
+      gerarEAtualizarSimulacao();
+    });
+  </script>
+</body>
+</html>
